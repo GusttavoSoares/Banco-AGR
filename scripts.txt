@@ -1,0 +1,31 @@
+CREATE DATABASE BANCO_AGR;
+
+CREATE DOMAIN uf_brasil AS char(2)
+NOT NULL
+DEFAULT 'SP'
+CHECK (
+    VALUE IN (
+    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 
+    'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 
+    'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+    ));
+
+CREATE TABLE Cartorio (
+    CNS CHAR(6) PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    municipio VARCHAR(255) NOT NULL,
+    endereco VARCHAR(255) NOT NULL,
+    uf uf_brasil NOT NULL
+);
+
+CREATE TABLE Registro (
+    numero_registro INTEGER PRIMARY KEY,
+    data DATE,
+    cartorio_cns CHAR(6),
+    FOREIGN KEY(cartorio_cns) 
+    REFERENCES Cartorio(CNS)
+);
+
+CREATE Table Agencia (
+    codigo 
+)
