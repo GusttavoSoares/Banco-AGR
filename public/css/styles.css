@@ -23,119 +23,181 @@ dialog{width:min(960px,calc(100vw - 36px));max-height:calc(100dvh - 48px);paddin
 @media(max-width:760px){.main{margin-left:0}.daily-heading{align-items:flex-start}.daily-heading h2{font-size:15px}.reference-date{padding:7px 9px;font-size:10px}.production-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.production-stats .stat{padding:15px;min-height:174px}.production-stats .stat-top{font-size:10px;min-height:42px}.production-stats .stat strong{font-size:19px;letter-spacing:-.6px}.production-stats .stat p{font-size:9px;min-height:34px}.dashboard-grid{display:block}}
 @media(max-width:390px){.production-stats .stat strong{font-size:17px}}
 
-/* Tons mais suaves e maior contraste */
+/* Paleta roxa — somente cores */
 :root {
-  background: #e3e9f2;
-  color: #29364e;
-  --ink: #1c2940;
-  --muted: #56657c;
-  --line: #bdc9da;
+  --navy: #21132f;
+  --violet: #7528a8;
+  --blue: #7528a8;
+  --ink: #30203e;
+  --muted: #665474;
+  --line: #c3acd3;
+  background: #e5d9ee;
+  color: #392847;
 }
 
 /* Fundo e barra superior */
 body,
 .main {
-  background: #e3e9f2;
+  background: #e5d9ee;
 }
 
 .topbar {
-  background: #d9e2ef;
-  border-color: #b8c5d8;
+  background: #d8c5e6;
+  border-color: #bda2cf;
 }
 
-/* Cartões e áreas de conteúdo */
+/* Cartões */
 .card,
 .stat,
 .property-card,
 .report-link,
 .metric,
 .quick-links a {
-  background: #f0f3f8;
-  border-color: #bdc9da;
+  background: #f1e9f6;
+  border-color: #c3acd3;
 }
 
 .card > .section-title {
-  background: #e5ebf4;
+  background: #e6d8ef;
 }
 
 .reference-date,
 .search-box,
 .segmented,
 .secondary {
-  background: #e8eef6;
-  border-color: #afbed3;
-  color: #34445e;
+  background: #e6d8ef;
+  border-color: #b89aca;
+  color: #513663;
 }
 
 .secondary:hover {
-  background: #dce5f1;
-  border-color: #91a4bf;
+  background: #d9c3e8;
+  border-color: #9d76b5;
 }
 
-/* Janela dos formulários */
+/* Botões e links */
+.primary,
+.menu-link.active {
+  background: #7528a8;
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: #5e1e8a;
+}
+
+.text-link,
+.text-button,
+.tabs a.active,
+.report-open {
+  color: #70269d;
+}
+
+.tabs a.active {
+  border-color: #7528a8;
+}
+
+/* Menu lateral */
+.sidebar {
+  background: #21132f;
+  color: #e2d2ed;
+}
+
+.brand-symbol {
+  background: #8e43bd;
+}
+
+.workspace-label,
+.nav-accordion,
+.sidebar-footer {
+  border-color: #4b315e;
+}
+
+.workspace-mark,
+.sidebar-avatar,
+.drawer-header .icon-button {
+  background: #422752;
+  color: #eadcf3;
+}
+
+.nav-accordion > summary,
+.menu-link,
+.menu-link svg {
+  color: #d1b9e1;
+}
+
+.menu-link:hover:not(.active) {
+  background: #3b234e;
+  color: #ffffff;
+}
+
+.menu-link.active svg {
+  color: #ffffff;
+}
+
+/* Formulários */
 dialog {
-  background: #edf1f7;
-  border-color: #acbcd1;
+  background: #eee3f5;
+  border-color: #b291c8;
 }
 
 .dialog-header,
 .form-footer {
-  background: #dfe7f2;
-  border-color: #b8c6da;
+  background: #dfcdeB;
+  border-color: #bda1cf;
 }
 
 .form-section {
-  border-color: #bdc9da;
+  border-color: #c3acd3;
 }
 
-/* Campos destacados do fundo */
+/* Campos */
 input,
 select,
 textarea,
 .field input,
 .field select,
 .field textarea {
-  background: #dfe7f2;
-  border-color: #9eafc7;
-  color: #24344d;
+  background: #e0d1eb;
+  border-color: #a78abb;
+  color: #382447;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #596981;
+  color: #705b80;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  background: #e9edf8;
-  border-color: #7865c5;
+  background: #ede1f5;
+  border-color: #853cb2;
 }
 
 input[readonly],
 input:disabled,
 select:disabled,
 textarea:disabled {
-  background: #d2dce9;
-  border-color: #b0bfd3;
-  color: #53627a;
+  background: #d6c6e1;
+  border-color: #b49cc5;
+  color: #655271;
 }
 
-/* Participantes, alocações e resumos */
+/* Participantes e resumos */
 .repeat-row,
 .form-summary,
 .detail-summary {
-  background: #e4e5f3;
-  border-color: #b9b8d6;
+  background: #e4d4ef;
+  border-color: #b99dce;
 }
 
-/* Textos dos formulários */
 .field,
 .form-section h3,
 .repeat-header h3,
 .summary-eyebrow,
 .detail-field > span {
-  color: #42516d;
+  color: #543b65;
 }
 
 .dialog-header p,
@@ -146,14 +208,17 @@ textarea:disabled {
 .form-summary > p,
 .form-summary dt,
 .detail-note {
-  color: #59647e;
+  color: #6a527c;
 }
 
 .form-summary h3,
 .form-summary dd,
 .detail-summary strong,
-.details .detail-field > div {
-  color: #3e4268;
+.details .detail-field > div,
+.stat strong,
+.metric strong,
+td b {
+  color: #402451;
 }
 
 /* Textos auxiliares */
@@ -168,35 +233,43 @@ textarea:disabled {
 .result-count,
 .empty-state p,
 .metric > span,
-.metric small {
-  color: #56657c;
+.metric small,
+.daily-heading h2 {
+  color: #665174;
 }
 
-/* Tabelas com linhas mais distinguíveis */
+/* Ícones dos indicadores */
+.stat:nth-child(n) .stat-icon {
+  background: #e1cff0;
+  color: #7835a4;
+}
+
+/* Tabelas */
 th {
-  background: #dce5f1;
-  color: #3c4c67;
-  border-color: #b8c7db;
+  background: #dac5e9;
+  color: #503461;
+  border-color: #bda1cf;
 }
 
 td {
-  color: #35455f;
-  border-color: #ccd6e5;
+  color: #513c61;
+  border-color: #d2bfdf;
 }
 
 tbody tr:nth-child(even) {
-  background: #e7edf6;
+  background: #e8dcf1;
 }
 
 tbody tr:hover {
-  background: #d9e3f1;
+  background: #dbc6ea;
 }
 
-/* Avisos */
-.notice {
-  background: #e4def4;
-  border-color: #c0b2dc;
-  color: #554174;
+/* Avisos e estados */
+.notice,
+.form-summary .notice {
+  background: #dfcfed;
+  border-color: #b798ce;
+  color: #593572;
 }
 
 .notice-warning {
@@ -207,7 +280,7 @@ tbody tr:hover {
 
 .notice-error,
 .form-error {
-  background: #f3dfe5;
-  border-color: #d5a8b5;
-  color: #92394f;
+  background: #f1dce7;
+  border-color: #d0a0b8;
+  color: #8b3157;
 }
