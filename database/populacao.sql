@@ -653,3 +653,299 @@ INSERT INTO Distribui_Se_Em (
 (30,30,1,10100);
 
 COMMIT;
+
+
+-- ======================================================
+-- 17 . Registros com parcelas em atraso
+-- ======================================================
+
+INSERT INTO Cartorio (cns, nome, municipio, endereco, uf) VALUES
+('999123', '1º Oficial de Registro de Imóveis', 'São Paulo', 'Rua da Consolação, 500', 'SP')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO Funcionario (matricula, cpf, nome, cargo, email_institucional, codigo_agencia) VALUES
+(99101, '99922233344', 'Roberto Almeida', 'Gerente de Crédito', 'roberto.almeida@bancoagr.com.br', 99001)
+ON CONFLICT DO NOTHING;
+
+-- 2. 20 Clientes
+INSERT INTO Cliente (cpf, email, nome, data_nascimento, profissao, renda_mensal, estado_civil, telefone, endereco, codigo_agencia) VALUES
+('99900000001', 'ana.silva@email.com', 'Ana Clara Silva', '1985-03-12', 'Engenheira Civil', 12500.00, 'Casado', '11988880001', 'Rua das Flores, 101', 99001),
+('99900000002', 'bruno.santos@email.com', 'Bruno Henrique Santos', '1990-07-22', 'Analista de Sistemas', 9800.00, 'Solteiro', '11988880002', 'Av. Brasil, 202', 99001),
+('99900000003', 'carla.mendes@email.com', 'Carla Beatriz Mendes', '1978-11-05', 'Médica', 22000.00, 'Divorciado', '11988880003', 'Rua Augusta, 303', 99002),
+('99900000004', 'diego.oliveira@email.com', 'Diego Costa Oliveira', '1988-01-19', 'Comerciante', 7500.00, 'Casado', '11988880004', 'Rua Vergueiro, 404', 99001),
+('99900000005', 'elena.rocha@email.com', 'Elena Martins Rocha', '1992-09-30', 'Arquiteta', 11200.00, 'Solteiro', '11988880005', 'Al. Santos, 505', 99002),
+('99900000006', 'fabio.lima@email.com', 'Fábio Pereira Lima', '1980-04-14', 'Advogado', 15000.00, 'Casado', '11988880006', 'Rua Oscar Freire, 606', 99002),
+('99900000007', 'gabriela.souza@email.com', 'Gabriela Nunes Souza', '1995-12-08', 'Designer', 6800.00, 'Solteiro', '11988880007', 'Rua Pamplona, 707', 99001),
+('99900000008', 'hugo.ferreira@email.com', 'Hugo César Ferreira', '1975-06-25', 'Empresário', 28000.00, 'Casado', '11988880008', 'Av. Europa, 808', 99002),
+('99900000009', 'isabela.costa@email.com', 'Isabela Ramos Costa', '1989-02-17', 'Farmacêutica', 8400.00, 'Separado', '11988880009', 'Rua Haddock Lobo, 909', 99001),
+('99900000010', 'joao.alves@email.com', 'João Pedro Alves', '1983-08-03', 'Contador', 9200.00, 'Casado', '11988880010', 'Rua Bela Cintra, 1010', 99001),
+('99900000011', 'karina.gomes@email.com', 'Karina Dias Gomes', '1991-05-29', 'Professora', 5900.00, 'Solteiro', '11988880011', 'Rua Frei Caneca, 1111', 99001),
+('99900000012', 'lucas.martins@email.com', 'Lucas Andrade Martins', '1986-10-11', 'Gerente Comercial', 13400.00, 'Casado', '11988880012', 'Av. Rebouças, 1212', 99002),
+('99900000013', 'mariana.ribeiro@email.com', 'Mariana Teixeira Ribeiro', '1993-04-02', 'Psicóloga', 7900.00, 'Solteiro', '11988880013', 'Rua Teodoro Sampaio, 1313', 99002),
+('99900000014', 'nicolas.castro@email.com', 'Nicolas Vieira Castro', '1979-09-15', 'Engenheiro Mecânico', 14800.00, 'Divorciado', '11988880014', 'Rua Cardeal Arcoverde, 1414', 99001),
+('99900000015', 'olivia.cardoso@email.com', 'Olívia Borges Cardoso', '1987-07-07', 'Jornalista', 8600.00, 'Casado', '11988880015', 'Rua Mourato Coelho, 1515', 99002),
+('99900000016', 'paulo.barbosa@email.com', 'Paulo Ricardo Barbosa', '1972-01-28', 'Dentista', 18500.00, 'Viúva', '11988880016', 'Rua Aspicuelta, 1616', 99002),
+('99900000017', 'queila.pinto@email.com', 'Queila Araujo Pinto', '1994-11-20', 'Fisioterapeuta', 7100.00, 'Solteiro', '11988880017', 'Rua Harmonia, 1717', 99001),
+('99900000018', 'rafael.moreira@email.com', 'Rafael Nogueira Moreira', '1984-03-09', 'Bancário', 10500.00, 'Casado', '11988880018', 'Rua Girassol, 1818', 99001),
+('99900000019', 'sabrina.farias@email.com', 'Sabrina Correia Farias', '1990-08-24', 'Nutricionista', 7300.00, 'Solteiro', '11988880019', 'Rua Wisard, 1919', 99002),
+('99900000020', 'thiago.batista@email.com', 'Thiago Monteiro Batista', '1981-12-31', 'Administrador', 11900.00, 'Casado', '11988880020', 'Rua Fradique Coutinho, 2020', 99002)
+ON CONFLICT DO NOTHING;
+
+-- 3. 20 Imóveis
+INSERT INTO Imovel (id, matricula, endereco, area_construida, condicao, habitabilidade, cns_cartorio) VALUES
+(98001, 98001, 'Imóvel Financiado Nº 1', 76.0, 'NOVO', TRUE, '999123'),
+(98002, 98002, 'Imóvel Financiado Nº 2', 77.0, 'NOVO', TRUE, '999123'),
+(98003, 98003, 'Imóvel Financiado Nº 3', 78.0, 'NOVO', TRUE, '999123'),
+(98004, 98004, 'Imóvel Financiado Nº 4', 79.0, 'NOVO', TRUE, '999123'),
+(98005, 98005, 'Imóvel Financiado Nº 5', 80.0, 'NOVO', TRUE, '999123'),
+(98006, 98006, 'Imóvel Financiado Nº 6', 81.0, 'NOVO', TRUE, '999123'),
+(98007, 98007, 'Imóvel Financiado Nº 7', 82.0, 'NOVO', TRUE, '999123'),
+(98008, 98008, 'Imóvel Financiado Nº 8', 83.0, 'NOVO', TRUE, '999123'),
+(98009, 98009, 'Imóvel Financiado Nº 9', 84.0, 'NOVO', TRUE, '999123'),
+(98010, 98010, 'Imóvel Financiado Nº 10', 85.0, 'NOVO', TRUE, '999123'),
+(98011, 98011, 'Imóvel Financiado Nº 11', 86.0, 'NOVO', TRUE, '999123'),
+(98012, 98012, 'Imóvel Financiado Nº 12', 87.0, 'NOVO', TRUE, '999123'),
+(98013, 98013, 'Imóvel Financiado Nº 13', 88.0, 'NOVO', TRUE, '999123'),
+(98014, 98014, 'Imóvel Financiado Nº 14', 89.0, 'NOVO', TRUE, '999123'),
+(98015, 98015, 'Imóvel Financiado Nº 15', 90.0, 'NOVO', TRUE, '999123'),
+(98016, 98016, 'Imóvel Financiado Nº 16', 91.0, 'NOVO', TRUE, '999123'),
+(98017, 98017, 'Imóvel Financiado Nº 17', 92.0, 'NOVO', TRUE, '999123'),
+(98018, 98018, 'Imóvel Financiado Nº 18', 93.0, 'NOVO', TRUE, '999123'),
+(98019, 98019, 'Imóvel Financiado Nº 19', 94.0, 'NOVO', TRUE, '999123'),
+(98020, 98020, 'Imóvel Financiado Nº 20', 95.0, 'NOVO', TRUE, '999123')
+ON CONFLICT DO NOTHING;
+
+-- 4. 20 Propostas
+INSERT INTO Proposta (id, data_abertura, valor_solicitado, valor_imovel_informado, prazo_desejado, situacao, id_imovel, agencia_codigo) VALUES
+(99001, '2025-01-05', 215000.00, 320000.00, 120, 'APROVADA', 98001, 99001),
+(99002, '2025-01-05', 230000.00, 340000.00, 120, 'APROVADA', 98002, 99002),
+(99003, '2025-01-05', 245000.00, 360000.00, 120, 'APROVADA', 98003, 99001),
+(99004, '2025-01-05', 260000.00, 380000.00, 120, 'APROVADA', 98004, 99002),
+(99005, '2025-01-05', 275000.00, 400000.00, 120, 'APROVADA', 98005, 99001),
+(99006, '2025-01-05', 290000.00, 420000.00, 120, 'APROVADA', 98006, 99002),
+(99007, '2025-01-05', 305000.00, 440000.00, 120, 'APROVADA', 98007, 99001),
+(99008, '2025-01-05', 320000.00, 460000.00, 120, 'APROVADA', 98008, 99002),
+(99009, '2025-01-05', 335000.00, 480000.00, 120, 'APROVADA', 98009, 99001),
+(99010, '2025-01-05', 350000.00, 500000.00, 120, 'APROVADA', 98010, 99002),
+(99011, '2025-01-05', 365000.00, 520000.00, 120, 'APROVADA', 98011, 99001),
+(99012, '2025-01-05', 380000.00, 540000.00, 120, 'APROVADA', 98012, 99002),
+(99013, '2025-01-05', 395000.00, 560000.00, 120, 'APROVADA', 98013, 99001),
+(99014, '2025-01-05', 410000.00, 580000.00, 120, 'APROVADA', 98014, 99002),
+(99015, '2025-01-05', 425000.00, 600000.00, 120, 'APROVADA', 98015, 99001),
+(99016, '2025-01-05', 440000.00, 620000.00, 120, 'APROVADA', 98016, 99002),
+(99017, '2025-01-05', 455000.00, 640000.00, 120, 'APROVADA', 98017, 99001),
+(99018, '2025-01-05', 470000.00, 660000.00, 120, 'APROVADA', 98018, 99002),
+(99019, '2025-01-05', 485000.00, 680000.00, 120, 'APROVADA', 98019, 99001),
+(99020, '2025-01-05', 500000.00, 700000.00, 120, 'APROVADA', 98020, 99002)
+ON CONFLICT DO NOTHING;
+
+-- 5. Participa (liga Cliente à Proposta)
+INSERT INTO Participa (id_proposta, cpf_cliente, papel, renda_comprometida) VALUES
+(99001, '99900000001', 'TITULAR', 3500.00),
+(99002, '99900000002', 'TITULAR', 2800.00),
+(99003, '99900000003', 'TITULAR', 6000.00),
+(99004, '99900000004', 'TITULAR', 2200.00),
+(99005, '99900000005', 'TITULAR', 3200.00),
+(99006, '99900000006', 'TITULAR', 4200.00),
+(99007, '99900000007', 'TITULAR', 2000.00),
+(99008, '99900000008', 'TITULAR', 7500.00),
+(99009, '99900000009', 'TITULAR', 2500.00),
+(99010, '99900000010', 'TITULAR', 2700.00),
+(99011, '99900000011', 'TITULAR', 1750.00),
+(99012, '99900000012', 'TITULAR', 3900.00),
+(99013, '99900000013', 'TITULAR', 2300.00),
+(99014, '99900000014', 'TITULAR', 4300.00),
+(99015, '99900000015', 'TITULAR', 2550.00),
+(99016, '99900000016', 'TITULAR', 5200.00),
+(99017, '99900000017', 'TITULAR', 2100.00),
+(99018, '99900000018', 'TITULAR', 3100.00),
+(99019, '99900000019', 'TITULAR', 2150.00),
+(99020, '99900000020', 'TITULAR', 3500.00)
+ON CONFLICT DO NOTHING;
+
+-- 6. 20 Avaliações (resultado = 'APTO')
+INSERT INTO Avaliacao (id, data, prazo_validade, valor_avaliado, parecer_tecnico, parecer, resultado, id_proposta, matricula_funcionario) VALUES
+(99001, '2025-01-10', '2025-07-10', 320000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99001, 99101),
+(99002, '2025-01-10', '2025-07-10', 340000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99002, 99101),
+(99003, '2025-01-10', '2025-07-10', 360000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99003, 99101),
+(99004, '2025-01-10', '2025-07-10', 380000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99004, 99101),
+(99005, '2025-01-10', '2025-07-10', 400000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99005, 99101),
+(99006, '2025-01-10', '2025-07-10', 420000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99006, 99101),
+(99007, '2025-01-10', '2025-07-10', 440000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99007, 99101),
+(99008, '2025-01-10', '2025-07-10', 460000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99008, 99101),
+(99009, '2025-01-10', '2025-07-10', 480000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99009, 99101),
+(99010, '2025-01-10', '2025-07-10', 500000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99010, 99101),
+(99011, '2025-01-10', '2025-07-10', 520000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99011, 99101),
+(99012, '2025-01-10', '2025-07-10', 540000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99012, 99101),
+(99013, '2025-01-10', '2025-07-10', 560000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99013, 99101),
+(99014, '2025-01-10', '2025-07-10', 580000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99014, 99101),
+(99015, '2025-01-10', '2025-07-10', 600000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99015, 99101),
+(99016, '2025-01-10', '2025-07-10', 620000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99016, 99101),
+(99017, '2025-01-10', '2025-07-10', 640000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99017, 99101),
+(99018, '2025-01-10', '2025-07-10', 660000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99018, 99101),
+(99019, '2025-01-10', '2025-07-10', 680000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99019, 99101),
+(99020, '2025-01-10', '2025-07-10', 700000.00, TRUE, 'Imóvel em perfeitas condições', 'APTO', 99020, 99101)
+ON CONFLICT DO NOTHING;
+
+-- 7. 20 Análises de Crédito
+INSERT INTO Analise_de_credito (id, limite_aprovado, data, taxa_mensal_aprovada, prazo_aprovado, prazo_validade, perc_comprometimento, resultado, parecer, id_proposta, matricula_funcionario) VALUES
+(99001, 215000.00, '2025-01-12', 0.79, 120, '2025-07-12', 28.0, TRUE, 'Crédito aprovado', 99001, 99101),
+(99002, 230000.00, '2025-01-12', 0.79, 120, '2025-07-12', 28.5, TRUE, 'Crédito aprovado', 99002, 99101),
+(99003, 245000.00, '2025-01-12', 0.79, 120, '2025-07-12', 27.2, TRUE, 'Crédito aprovado', 99003, 99101),
+(99004, 260000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.3, TRUE, 'Crédito aprovado', 99004, 99101),
+(99005, 275000.00, '2025-01-12', 0.79, 120, '2025-07-12', 28.5, TRUE, 'Crédito aprovado', 99005, 99101),
+(99006, 290000.00, '2025-01-12', 0.79, 120, '2025-07-12', 28.0, TRUE, 'Crédito aprovado', 99006, 99101),
+(99007, 305000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.4, TRUE, 'Crédito aprovado', 99007, 99101),
+(99008, 320000.00, '2025-01-12', 0.79, 120, '2025-07-12', 26.7, TRUE, 'Crédito aprovado', 99008, 99101),
+(99009, 335000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.7, TRUE, 'Crédito aprovado', 99009, 99101),
+(99010, 350000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.3, TRUE, 'Crédito aprovado', 99010, 99101),
+(99011, 365000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.6, TRUE, 'Crédito aprovado', 99011, 99101),
+(99012, 380000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.1, TRUE, 'Crédito aprovado', 99012, 99101),
+(99013, 395000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.1, TRUE, 'Crédito aprovado', 99013, 99101),
+(99014, 410000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.0, TRUE, 'Crédito aprovado', 99014, 99101),
+(99015, 425000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.6, TRUE, 'Crédito aprovado', 99015, 99101),
+(99016, 440000.00, '2025-01-12', 0.79, 120, '2025-07-12', 28.1, TRUE, 'Crédito aprovado', 99016, 99101),
+(99017, 455000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.5, TRUE, 'Crédito aprovado', 99017, 99101),
+(99018, 470000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.5, TRUE, 'Crédito aprovado', 99018, 99101),
+(99019, 485000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.4, TRUE, 'Crédito aprovado', 99019, 99101),
+(99020, 500000.00, '2025-01-12', 0.79, 120, '2025-07-12', 29.4, TRUE, 'Crédito aprovado', 99020, 99101)
+ON CONFLICT DO NOTHING;
+
+-- 8. 20 Contratos (situacao_formal = 'ASSINADO')
+INSERT INTO Contrato (numero, situacao_formal, taxa_mora_diaria, perc_multa, data_assinatura, qtd_parcelas, valor_contratado, sistema_amortizacao, taxa_juros_anual, matricula_funcionario, id_proposta, id_analise, id_avaliacao) VALUES
+(99001, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 215000.00, 'PRICE', 9.5, 99101, 99001, 99001, 99001),
+(99002, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 230000.00, 'PRICE', 9.5, 99101, 99002, 99002, 99002),
+(99003, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 245000.00, 'SAC', 9.5, 99101, 99003, 99003, 99003),
+(99004, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 260000.00, 'PRICE', 9.5, 99101, 99004, 99004, 99004),
+(99005, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 275000.00, 'SAC', 9.5, 99101, 99005, 99005, 99005),
+(99006, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 290000.00, 'PRICE', 9.5, 99101, 99006, 99006, 99006),
+(99007, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 305000.00, 'PRICE', 9.5, 99101, 99007, 99007, 99007),
+(99008, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 320000.00, 'SAC', 9.5, 99101, 99008, 99008, 99008),
+(99009, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 335000.00, 'PRICE', 9.5, 99101, 99009, 99009, 99009),
+(99010, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 350000.00, 'PRICE', 9.5, 99101, 99010, 99010, 99010),
+(99011, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 365000.00, 'SAC', 9.5, 99101, 99011, 99011, 99011),
+(99012, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 380000.00, 'PRICE', 9.5, 99101, 99012, 99012, 99012),
+(99013, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 395000.00, 'PRICE', 9.5, 99101, 99013, 99013, 99013),
+(99014, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 410000.00, 'SAC', 9.5, 99101, 99014, 99014, 99014),
+(99015, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 425000.00, 'PRICE', 9.5, 99101, 99015, 99015, 99015),
+(99016, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 440000.00, 'PRICE', 9.5, 99101, 99016, 99016, 99016),
+(99017, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 455000.00, 'SAC', 9.5, 99101, 99017, 99017, 99017),
+(99018, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 470000.00, 'PRICE', 9.5, 99101, 99018, 99018, 99018),
+(99019, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 485000.00, 'PRICE', 9.5, 99101, 99019, 99019, 99019),
+(99020, 'ASSINADO', 0.033, 2.0, '2025-02-01', 120, 500000.00, 'SAC', 9.5, 99101, 99020, 99020, 99020)
+ON CONFLICT DO NOTHING;
+
+-- 9. 20 Registros em Cartório
+INSERT INTO Registro (id, numero_registro, protocolo, data, cns_cartorio, numero_contrato) VALUES
+(95001, 95001, 'PROT-99001', '2025-02-05', '999123', 99001),
+(95002, 95002, 'PROT-99002', '2025-02-05', '999123', 99002),
+(95003, 95003, 'PROT-99003', '2025-02-05', '999123', 99003),
+(95004, 95004, 'PROT-99004', '2025-02-05', '999123', 99004),
+(95005, 95005, 'PROT-99005', '2025-02-05', '999123', 99005),
+(95006, 95006, 'PROT-99006', '2025-02-05', '999123', 99006),
+(95007, 95007, 'PROT-99007', '2025-02-05', '999123', 99007),
+(95008, 95008, 'PROT-99008', '2025-02-05', '999123', 99008),
+(95009, 95009, 'PROT-99009', '2025-02-05', '999123', 99009),
+(95010, 95010, 'PROT-99010', '2025-02-05', '999123', 99010),
+(95011, 95011, 'PROT-99011', '2025-02-05', '999123', 99011),
+(95012, 95012, 'PROT-99012', '2025-02-05', '999123', 99012),
+(95013, 95013, 'PROT-99013', '2025-02-05', '999123', 99013),
+(95014, 95014, 'PROT-99014', '2025-02-05', '999123', 99014),
+(95015, 95015, 'PROT-99015', '2025-02-05', '999123', 99015),
+(95016, 95016, 'PROT-99016', '2025-02-05', '999123', 99016),
+(95017, 95017, 'PROT-99017', '2025-02-05', '999123', 99017),
+(95018, 95018, 'PROT-99018', '2025-02-05', '999123', 99018),
+(95019, 95019, 'PROT-99019', '2025-02-05', '999123', 99019),
+(95020, 95020, 'PROT-99020', '2025-02-05', '999123', 99020)
+ON CONFLICT DO NOTHING;
+
+-- 10. Parcelas vencidas distribuídas pelos 20 contratos
+INSERT INTO Parcela (numero, data_vencimento, valor_base, encargos, numero_contrato) VALUES
+-- Contrato 99001 (Ana Clara - 4 parcelas)
+(99001, '2026-07-10', 2010.50, 114.21, 99001),
+(99002, '2026-08-10', 2010.50, 95.71, 99001),
+(99003, '2026-09-10', 2010.50, 77.21, 99001),
+(99004, '2026-10-10', 2010.50, 58.71, 99001),
+-- Contrato 99002 (Bruno - 1 parcela)
+(99005, '2026-10-15', 2221.00, 62.92, 99002),
+-- Contrato 99003 (Carla - 4 parcelas)
+(99006, '2026-07-05', 2431.50, 122.63, 99003),
+(99007, '2026-08-05', 2431.50, 104.13, 99003),
+(99008, '2026-09-05', 2431.50, 85.63, 99003),
+(99009, '2026-10-05', 2431.50, 67.13, 99003),
+-- Contrato 99004 (Diego - 1 parcela)
+(99010, '2026-10-20', 2642.00, 71.34, 99004),
+-- Contrato 99005 (Elena - 4 parcelas)
+(99011, '2026-07-12', 2852.50, 131.05, 99005),
+(99012, '2026-08-12', 2852.50, 112.55, 99005),
+(99013, '2026-09-12', 2852.50, 94.05, 99005),
+(99014, '2026-10-12', 2852.50, 75.55, 99005),
+-- Contrato 99006 (Fábio - 1 parcela)
+(99015, '2026-10-18', 3063.00, 79.76, 99006),
+-- Contrato 99007 (Gabriela - 4 parcelas)
+(99016, '2026-07-08', 3273.50, 139.47, 99007),
+(99017, '2026-08-08', 3273.50, 120.97, 99007),
+(99018, '2026-09-08', 3273.50, 102.47, 99007),
+(99019, '2026-10-08', 3273.50, 83.97, 99007),
+-- Contrato 99008 (Hugo - 1 parcela)
+(99020, '2026-10-25', 3484.00, 88.18, 99008),
+-- Contrato 99009 (Isabela - 4 parcelas)
+(99021, '2026-07-14', 3694.50, 147.89, 99009),
+(99022, '2026-08-14', 3694.50, 129.39, 99009),
+(99023, '2026-09-14', 3694.50, 110.89, 99009),
+(99024, '2026-10-14', 3694.50, 92.39, 99009),
+-- Contrato 99010 (João Pedro - 1 parcela)
+(99025, '2026-10-11', 3905.00, 96.60, 99010),
+-- Contrato 99011 (Karina - 4 parcelas)
+(99026, '2026-07-03', 4115.50, 156.31, 99011),
+(99027, '2026-08-03', 4115.50, 137.81, 99011),
+(99028, '2026-09-03', 4115.50, 119.31, 99011),
+(99029, '2026-10-03', 4115.50, 100.81, 99011),
+-- Contrato 99012 (Lucas - 1 parcela)
+(99030, '2026-10-19', 4326.00, 105.02, 99012),
+-- Contrato 99013 (Mariana - 4 parcelas)
+(99031, '2026-07-09', 4536.50, 164.73, 99013),
+(99032, '2026-08-09', 4536.50, 146.23, 99013),
+(99033, '2026-09-09', 4536.50, 127.73, 99013),
+(99034, '2026-10-09', 4536.50, 109.23, 99013),
+-- Contrato 99014 (Nicolas - 1 parcela)
+(99035, '2026-10-22', 4747.00, 113.44, 99014),
+-- Contrato 99015 (Olívia - 4 parcelas)
+(99036, '2026-07-06', 4957.50, 173.15, 99015),
+(99037, '2026-08-06', 4957.50, 154.65, 99015),
+(99038, '2026-09-06', 4957.50, 136.15, 99015),
+(99039, '2026-10-06', 4957.50, 117.65, 99015),
+-- Contrato 99016 (Paulo - 1 parcela)
+(99040, '2026-10-17', 5168.00, 121.86, 99016),
+-- Contrato 99017 (Queila - 4 parcelas)
+(99041, '2026-07-11', 5378.50, 181.57, 99017),
+(99042, '2026-08-11', 5378.50, 163.07, 99017),
+(99043, '2026-09-11', 5378.50, 144.57, 99017),
+(99044, '2026-10-11', 5378.50, 126.07, 99017),
+-- Contrato 99018 (Rafael - 1 parcela)
+(99045, '2026-10-28', 5589.00, 130.28, 99018),
+-- Contrato 99019 (Sabrina - 4 parcelas)
+(99046, '2026-07-04', 5799.50, 189.99, 99019),
+(99047, '2026-08-04', 5799.50, 171.49, 99019),
+(99048, '2026-09-04', 5799.50, 152.99, 99019),
+(99049, '2026-10-04', 5799.50, 134.49, 99019),
+-- Contrato 99020 (Thiago - 5 parcelas)
+(99050, '2026-06-15', 6010.00, 216.90, 99020),
+(99051, '2026-07-15', 6010.00, 198.40, 99020),
+(99052, '2026-08-15', 6010.00, 179.90, 99020),
+(99053, '2026-09-15', 6010.00, 161.40, 99020),
+(99054, '2026-10-15', 6010.00, 142.90, 99020)
+ON CONFLICT DO NOTHING;
+
+-- 11. Pagamentos parciais e Distribui_Se_Em
+INSERT INTO Pagamento (id, data, valor_total, forma_pagamento, cpf_cliente, numero_contrato, referencia_bancaria) VALUES
+(99001, '2026-09-10', 1000.00, 'Boleto', '99900000001', 99001, 'REF-BANC-99001'),
+(99002, '2026-10-05', 1500.00, 'Débito Automático', '99900000005', 99005, 'REF-BANC-99002'),
+(99003, '2026-10-20', 800.00, 'Boleto', '99900000010', 99010, 'REF-BANC-99003')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO Distribui_Se_Em (id_pagamento, numero_contrato, numero_parcela, valor_alocado) VALUES
+(99001, 99001, 99001, 1000.00),
+(99002, 99005, 99013, 1500.00),
+(99003, 99010, 99025, 800.00)
+ON CONFLICT DO NOTHING;
