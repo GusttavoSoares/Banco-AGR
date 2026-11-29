@@ -3,38 +3,89 @@
 Aplicação de gestão de financiamento imobiliário, com cadastro, consulta, edição e exclusão de dados das 15 tabelas do modelo original.
 
 - Frontend: HTML, CSS e JavaScript.
-- Backend: Node.js, usando seus módulos nativos.
-- Banco de dados: PostgreSQL.
+- Backend: Node.js, usando módulos nativos.
+- Banco de dados: PostgreSQL hospedado no Neon.
 - Acesso ao banco: executável psql, com consultas SQL escritas à mão.
 
-A aplicação não utiliza pacotes npm, ORM ou o driver pg. O backend também serve o frontend, portanto um único comando inicia os dois.
+A aplicação não utiliza pacotes npm, ORM ou o driver pg. O backend serve o frontend, portanto um único comando inicia os dois.
 
 ## Requisitos
 
 - Node.js 24 ou superior, com npm.
-- PostgreSQL instalado e em execução.
-- Cliente psql instalado.
-- Navegador.
+- Cliente psql atualizado, com libpq 13 ou superior para suportar channel binding.
+- Projeto no Neon com o banco neondb e seus dados de conexão.
+- Internet e navegador.
 
-## Preparar o script do banco
+O servidor PostgreSQL fica no Neon. Não é necessário instalar ou iniciar um servidor de banco local. O cliente psql precisa estar instalado no computador que executa o backend.
 
-Salve o script SQL original em database/banco.sql, com codificação UTF-8.
+## Criar as tabelas no Neon
 
-As primeiras linhas devem ser:
+Esta etapa é feita uma vez. Se as 15 tabelas já existem na branch e no banco usados pela aplicação, pule para a configuração do .env.
+
+### 1. Preparar o script
+
+Mantenha o script original em database/banco.sql, com codificação UTF-8.
+
+Retire estas linhas, caso estejam presentes:
 
 ~~~sql
 CREATE DATABASE BANCO_AGR;
-
 \connect banco_agr
 ~~~
 
-Depois dessas linhas, mantenha todos os CREATE DOMAIN e CREATE TABLE do script original.
+O banco utilizado agora é neondb, disponibilizado pelo Neon. O script deve começar em CREATE DOMAIN uf_brasil.
 
-A linha \connect banco_agr é um comando do psql que muda a conexão para o banco recém-criado. Ela não altera as definições das tabelas.
+Mantenha todos os CREATE DOMAIN e CREATE TABLE originais, preservando nomes, campos, tipos, chaves e relacionamentos.
 
-O banco será acessado pelo nome banco_agr, pois o PostgreSQL converte nomes sem aspas para letras minúsculas.
+### 2. Executar no SQL Editor
 
-Este script deve ser executado pelo psql, conforme os comandos abaixo. Execute a criação inicial uma vez e avance apenas quando ela terminar sem erros.
+1. Acesse o [painel do Neon](https://console.neon.tech).
+2. Abra seu projeto e entre em SQL Editor.
+3. Selecione a mesma branch dos dados de conexão da aplicação e o banco neondb.
+4. Cole o script preparado, com os domínios e as tabelas.
+5. Clique em Run e confira se a execução terminou sem erros.
+
+Para listar as tabelas, execute no SQL Editor:
+
+~~~sql
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_type = 'BASE TABLE'
+ORDER BY table_name;
+~~~
+
+Confira se as 15 tabelas do modelo aparecem.
+
+## Configurar o .env
+
+Abra a pasta Banco AGR no VS Code. Na raiz, onde estão package.json e server.js, crie ou edite o arquivo .env:
+
+~~~dotenv
+PGHOST=ep-autumn-shape-b6xjmrlh-pooler.c-2.sa-east-1.aws.neon.tech
+PGPORT=5432
+PGDATABASE=neondb
+PGUSER=neondb_owner
+PGPASSWORD="SUA_SENHA_REAL_DA_NEON"
+PGSSLMODE=require
+PGCHANNELBINDING=require
+PSQL_PATH=psql
+PORT=3000
+~~~
+
+Substitua SUA_SENHA_REAL_DA_NEON pela senha fornecida pelo Neon.
+
+O host, usuário e banco devem corresponder aos dados exibidos no botão Connect do seu projeto. Se usar outro projeto ou branch, atualize esses valores.
+
+Mantenha PGSSLMODE e PGCHANNELBINDING conforme o exemplo. O backend repassa essas variáveis ao psql.
+
+No Windows, se psql não estiver no PATH, coloque seu caminho completo em PSQL_PATH, conforme a seção abaixo.
+
+O arquivo .env contém a senha e deve permanecer fora do Git. Mantenha esta linha no .gitignore:
+
+~~~gitignore
+.env
+~~~
 
 ## Executar no Windows
 
@@ -44,7 +95,7 @@ Use o PowerShell no terminal do VS Code.
 
 Se ainda não tiver Node, baixe o instalador Windows .msi da versão LTS no [site oficial](https://nodejs.org/en/download). Use Node 24 ou superior.
 
-Após a instalação, feche e abra o VS Code novamente.
+Depois da instalação, feche e abra o VS Code novamente.
 
 Confira:
 
@@ -53,25 +104,19 @@ node --version
 npm.cmd --version
 ~~~
 
-### 2. Instalar o PostgreSQL
+### 2. Instalar o cliente psql
 
-Baixe o instalador em [PostgreSQL para Windows](https://www.postgresql.org/download/windows/).
+Se o psql já estiver instalado, pule a instalação.
 
-Durante a instalação:
+O instalador disponível em [PostgreSQL para Windows](https://www.postgresql.org/download/windows/) oferece o componente Command Line Tools, que contém o psql. Selecione esse componente durante a instalação.
 
-- Mantenha o diretório padrão.
-- Selecione PostgreSQL Server e Command Line Tools. O pgAdmin é opcional para esta aplicação.
-- Defina e guarde a senha do usuário postgres.
-- Mantenha a porta 5432.
-- Finalize a instalação. O Stack Builder é opcional.
+O backend precisa do cliente. Não é necessário manter um servidor PostgreSQL local em execução para acessar o Neon.
 
-### 3. Abrir o projeto e localizar o psql
+### 3. Localizar o psql
 
-No VS Code, abra Arquivo > Abrir Pasta e selecione Banco AGR.
+Abra a pasta Banco AGR e, em seguida, Terminal > Novo Terminal.
 
-Abra Terminal > Novo Terminal. Execute os próximos comandos na raiz do projeto, onde estão package.json e server.js.
-
-Localize o psql:
+Execute na raiz do projeto:
 
 ~~~powershell
 $agrPsql = (Get-Command psql -CommandType Application -ErrorAction SilentlyContinue |
@@ -83,7 +128,7 @@ if (-not $agrPsql) {
 }
 
 if (-not $agrPsql) {
-    throw "psql.exe não encontrado. Confira se instalou Command Line Tools e o diretório escolhido na instalação."
+    throw "psql.exe não encontrado. Confira a instalação de Command Line Tools."
 }
 
 $agrPsql = $agrPsql -replace '\\', '/'
@@ -93,65 +138,26 @@ $agrPsql
 & $agrPsql --version
 ~~~
 
-Guarde o caminho exibido: ele será usado no .env. Continue no mesmo terminal para que a variável $agrPsql permaneça disponível.
-
-Se instalou o PostgreSQL em outro diretório e ele não foi encontrado, informe o caminho completo:
+Se instalou o cliente em outro diretório e ele não foi encontrado, informe o caminho completo:
 
 ~~~powershell
 $agrPsql = Read-Host "Cole o caminho completo do psql.exe, sem aspas"
+& $agrPsql --version
 ~~~
 
-### 4. Criar o banco e as tabelas
+Copie o caminho encontrado para PSQL_PATH no .env, mantendo as aspas. Use barras / no caminho.
 
-Com o PostgreSQL funcionando e o arquivo database/banco.sql preparado, execute:
+Salve o arquivo .env com sua senha real do Neon.
 
-~~~powershell
-$env:PGCLIENTENCODING = "UTF8"
+### 4. Iniciar a aplicação
 
-& $agrPsql -X -h localhost -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f ".\database\banco.sql"
-~~~
-
-Digite a senha definida na instalação do PostgreSQL quando ela for solicitada. Os caracteres da senha não aparecem enquanto você digita.
-
-Devem aparecer mensagens CREATE DATABASE, CREATE DOMAIN e CREATE TABLE.
-
-Após terminar sem erros, confira as tabelas:
-
-~~~powershell
-& $agrPsql -h localhost -p 5432 -U postgres -d banco_agr -c "\dt"
-~~~
-
-O resultado deve listar 15 tabelas.
-
-### 5. Configurar o .env
-
-Crie ou edite o arquivo .env na raiz do projeto:
-
-~~~dotenv
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=banco_agr
-PGUSER=postgres
-PGPASSWORD="SUA_SENHA_DO_POSTGRES"
-PSQL_PATH="CAMINHO_COMPLETO_DO_PSQL"
-PORT=3000
-~~~
-
-Substitua SUA_SENHA_DO_POSTGRES pela senha do PostgreSQL.
-
-Em CAMINHO_COMPLETO_DO_PSQL, cole o caminho exibido no passo 3. Mantenha as aspas. Prefira o caminho com barras /, conforme exibido pelo comando.
-
-Salve o arquivo.
-
-### 6. Iniciar a aplicação
-
-Na raiz do projeto, execute:
+Com as tabelas criadas no Neon e o .env configurado, execute na raiz do projeto:
 
 ~~~powershell
 npm.cmd start
 ~~~
 
-Quando aparecer a mensagem de que a aplicação está disponível, abra:
+Abra:
 
 [http://localhost:3000](http://localhost:3000)
 
@@ -161,23 +167,32 @@ Mantenha o terminal aberto enquanto utiliza a aplicação.
 
 Os comandos de instalação abaixo são para Ubuntu e Debian com Bash. Em outras distribuições, instale os mesmos requisitos com o gerenciador de pacotes correspondente.
 
-### 1. Instalar o PostgreSQL e as ferramentas necessárias
+### 1. Instalar o cliente PostgreSQL e as ferramentas necessárias
 
 ~~~bash
 sudo apt update
-sudo apt install -y postgresql postgresql-client curl ca-certificates
+sudo apt install -y postgresql-client curl ca-certificates
 ~~~
+
+Confira:
+
+~~~bash
+psql --version
+~~~
+
+O pacote postgresql-client instala o cliente usado pelo backend. O servidor do banco permanece no Neon.
 
 ### 2. Instalar o Node.js 24
 
 Se já tiver Node 24 ou superior e npm, pule a instalação e confira as versões.
 
-Para instalar usando o nvm:
+Para instalar pelo nvm:
 
 ~~~bash
+export NVM_DIR="$HOME/.nvm"
+
 curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
 
-export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
 
 nvm install 24
@@ -188,99 +203,31 @@ node --version
 npm --version
 ~~~
 
-O nvm instala o Node para seu usuário. Os comandos da aplicação devem ser executados com esse mesmo usuário, sem sudo.
+Execute a aplicação com seu usuário, sem sudo.
 
-### 3. Iniciar o PostgreSQL
+### 3. Abrir o projeto e configurar o .env
 
-~~~bash
-sudo systemctl enable --now postgresql
-~~~
+Abra a pasta Banco AGR no VS Code e abra um terminal na raiz, onde estão package.json e server.js.
 
-Se estiver em um ambiente sem systemd e o comando anterior não funcionar, inicie pelo comando:
+Use o modelo de .env da seção de configuração, com os dados do Neon.
 
-~~~bash
-sudo service postgresql start
-~~~
-
-### 4. Definir a senha do usuário postgres
-
-Em uma instalação nova do Ubuntu/Debian, entre no PostgreSQL com:
-
-~~~bash
-sudo -u postgres psql -d postgres
-~~~
-
-Dentro do psql, execute:
-
-~~~text
-\password postgres
-~~~
-
-Digite a nova senha duas vezes e guarde-a para configurar o .env.
-
-Saia do psql:
-
-~~~text
-\q
-~~~
-
-Se o usuário postgres já tem uma senha que você conhece, reutilize essa senha e pule esta etapa.
-
-### 5. Abrir o projeto e criar o banco
-
-Abra a pasta Banco AGR no VS Code e abra um terminal na raiz do projeto, onde estão package.json e server.js.
-
-Confira o cliente PostgreSQL:
-
-~~~bash
-psql --version
-~~~
-
-Com o arquivo database/banco.sql preparado, execute:
-
-~~~bash
-export PGCLIENTENCODING=UTF8
-
-psql -X -h localhost -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f "./database/banco.sql"
-~~~
-
-Quando solicitado, informe a senha do PostgreSQL definida na etapa anterior.
-
-Após a criação terminar sem erros, confira as tabelas:
-
-~~~bash
-psql -h localhost -p 5432 -U postgres -d banco_agr -c '\dt'
-~~~
-
-O resultado deve listar 15 tabelas.
-
-### 6. Configurar o .env
-
-Crie ou edite o arquivo .env na raiz do projeto:
+Normalmente, basta manter:
 
 ~~~dotenv
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=banco_agr
-PGUSER=postgres
-PGPASSWORD="SUA_SENHA_DO_POSTGRES"
 PSQL_PATH=psql
-PORT=3000
 ~~~
 
-Substitua SUA_SENHA_DO_POSTGRES pela senha definida anteriormente e salve.
-
-No Linux, psql normalmente fica disponível no PATH. Para descobrir o caminho completo:
+Para descobrir o caminho completo:
 
 ~~~bash
 command -v psql
 ~~~
 
-Se precisar, coloque o caminho retornado em PSQL_PATH.
+Se necessário, coloque o caminho retornado em PSQL_PATH.
 
-### 7. Iniciar a aplicação
+### 4. Iniciar a aplicação
 
-Na raiz do projeto, execute:
+Com as tabelas criadas no Neon e o .env configurado, execute:
 
 ~~~bash
 npm start
@@ -292,24 +239,30 @@ Abra:
 
 Mantenha o terminal aberto enquanto utiliza a aplicação.
 
-## Conferir a conexão com o banco
+## Conferir a conexão
 
 Com a aplicação rodando, abra:
 
 [http://localhost:3000/api/saude](http://localhost:3000/api/saude)
 
-Quando a conexão estiver funcionando, a resposta será semelhante a:
+Quando a conexão estiver funcionando, a resposta será:
 
 ~~~json
 {
   "ok": true,
-  "banco": "banco_agr"
+  "banco": "neondb"
 }
 ~~~
 
+## Primeira utilização
+
+As tabelas começam vazias, pois o script cria apenas a estrutura.
+
+Cadastre uma agência e depois um cliente pela interface para testar. Os registros serão exibidos nas respectivas telas e armazenados no Neon.
+
 ## Próximas execuções
 
-Mantenha o PostgreSQL funcionando, abra um terminal na raiz do projeto e execute apenas o comando do seu sistema.
+Abra um terminal na raiz do projeto e execute o comando do seu sistema.
 
 Windows:
 
@@ -323,6 +276,15 @@ Linux:
 npm start
 ~~~
 
-Não é necessário executar npm install nesta versão, pois o projeto não possui dependências npm.
+Também é possível iniciar diretamente no Windows ou Linux:
 
-Para parar o servidor da aplicação, pressione Ctrl+C no terminal. Isso não apaga os dados do PostgreSQL.
+~~~bash
+node --env-file=.env server.js
+~~~
+
+Não é necessário executar npm install, pois esta versão não possui dependências npm.
+
+Depois de alterar o .env, pare a aplicação com Ctrl+C e execute o comando novamente.
+
+Para parar a aplicação, pressione Ctrl+C. Os dados continuam armazenados no Neon.
+
