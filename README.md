@@ -16,30 +16,6 @@ A aplicação não utiliza pacotes npm, ORM ou o driver pg. O backend também se
 - Cliente psql instalado.
 - Navegador.
 
-A instalação das ferramentas e a criação do banco são feitas uma vez. Nas próximas utilizações, basta iniciar a aplicação com o PostgreSQL funcionando.
-
-## Estrutura do projeto
-
-~~~text
-Banco AGR/
-├── database/
-│   └── banco.sql
-├── public/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── .env
-├── .gitignore
-├── package.json
-├── banco.js
-├── consultas.js
-├── modelo.js
-├── server.js
-└── README.md
-~~~
-
-O arquivo .env é uma configuração local. Mantenha-o no .gitignore para não enviar a senha ao Git.
-
 ## Preparar o script do banco
 
 Salve o script SQL original em database/banco.sql, com codificação UTF-8.
@@ -331,14 +307,6 @@ Quando a conexão estiver funcionando, a resposta será semelhante a:
 }
 ~~~
 
-## Primeira utilização
-
-As tabelas começam vazias, pois o script cria apenas a estrutura.
-
-Para testar, cadastre uma agência e depois um cliente pela interface. Os registros serão exibidos nas respectivas telas.
-
-Os códigos e identificadores são informados nos formulários, conforme as chaves do script original. Cadastre os registros referenciados antes dos que dependem deles: por exemplo, o imóvel antes da casa ou do apartamento.
-
 ## Próximas execuções
 
 Mantenha o PostgreSQL funcionando, abra um terminal na raiz do projeto e execute apenas o comando do seu sistema.
@@ -358,27 +326,3 @@ npm start
 Não é necessário executar npm install nesta versão, pois o projeto não possui dependências npm.
 
 Para parar o servidor da aplicação, pressione Ctrl+C no terminal. Isso não apaga os dados do PostgreSQL.
-
-## Problemas comuns
-
-| Problema | Como resolver |
-| --- | --- |
-| node ou npm não encontrado | Instale Node 24 ou superior e reabra o terminal. No Linux com nvm, confira se ele foi carregado no shell. |
-| psql não encontrado pela aplicação | Confira PSQL_PATH no .env. No Windows, use o caminho completo do psql.exe. |
-| Falha de autenticação | Confira PGUSER e PGPASSWORD no .env e use a senha do PostgreSQL. |
-| Conexão recusada | Confira se o serviço PostgreSQL está funcionando e se a porta é a mesma configurada em PGPORT. |
-| Banco banco_agr não existe | Execute a criação inicial com o script SQL. |
-| Banco banco_agr já existe | Não execute novamente o script completo. Confira se as 15 tabelas já existem antes de iniciar a aplicação. |
-| Tabela não existe | Confira se executou os domínios e as tabelas dentro de banco_agr e se o .env aponta para esse banco. |
-| Porta 3000 ocupada | Pare outra execução da aplicação ou altere PORT no .env e abra a nova porta no navegador. |
-| Listas vazias | Cadastre os primeiros registros pela aplicação. O script não insere dados de exemplo. |
-
-## Referências
-
-- [Node.js](https://nodejs.org/en/download)
-- [nvm](https://github.com/nvm-sh/nvm)
-- [PostgreSQL no Windows](https://www.postgresql.org/download/windows/)
-- [Instalação no Windows com EDB](https://www.enterprisedb.com/docs/supported-open-source/postgresql/installing/windows/)
-- [PostgreSQL no Ubuntu](https://www.postgresql.org/download/linux/ubuntu/)
-- [PostgreSQL no Debian](https://www.postgresql.org/download/linux/debian/)
-- [Documentação do psql](https://www.postgresql.org/docs/current/app-psql.html)
