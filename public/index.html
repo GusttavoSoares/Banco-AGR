@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>AGR · Financiamento imobiliário</title>
+
+  <link
+    rel="stylesheet"
+    href="/styles.css"
+  >
+
+  <script
+    type="module"
+    src="/app.js"
+  ></script>
+</head>
+
+<body>
+  <aside>
+    <a class="brand" href="/">
+      agr<span>.</span>
+    </a>
+
+    <p>CRÉDITO IMOBILIÁRIO</p>
+
+    <nav
+      id="nav"
+      aria-label="Menu"
+    ></nav>
+
+    <div class="sidebar-note">
+      Sistema de financiamento<br>
+      PostgreSQL · Banco AGR
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <span class="eyebrow">
+          BANCO AGR
+        </span>
+
+        <h1 id="title">
+          Visão geral
+        </h1>
+
+        <p id="subtitle">
+          Carregando seu banco…
+        </p>
+      </div>
+
+      <div class="actions">
+        <button
+          id="reload"
+          class="secondary"
+        >
+          Atualizar
+        </button>
+
+        <button
+          id="export"
+          class="secondary"
+        >
+          Exportar CSV
+        </button>
+
+        <button
+          id="new"
+          class="primary"
+        >
+          Novo cadastro
+        </button>
+      </div>
+    </header>
+
+    <div id="filters">
+      <input
+        id="search"
+        type="search"
+        placeholder="Buscar nesta tela"
+        aria-label="Buscar nesta tela"
+      >
+    </div>
+
+    <section
+      id="content"
+      aria-live="polite"
+    >
+      Carregando…
+    </section>
+  </main>
+
+  <dialog
+    id="modal"
+    aria-labelledby="modal-title"
+  >
+    <div class="dialog-header">
+      <h2 id="modal-title"></h2>
+
+      <button
+        id="close"
+        class="secondary"
+      >
+        Fechar
+      </button>
+    </div>
+
+    <div id="modal-body"></div>
+  </dialog>
+
+  <div
+    id="toast"
+    role="status"
+    hidden
+  ></div>
+</body>
+</html>
