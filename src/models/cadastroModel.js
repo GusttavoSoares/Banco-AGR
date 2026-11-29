@@ -1,6 +1,7 @@
 import { executar } from '../config/database.js';
-import { modelos } from '../shared/campos.js';
+import { modelos,chavesAutomaticas } from '../shared/campos.js';
 import { consultas } from './sql/cadastros_sql.js';
+import { TRAVAR_ID,idsSQL } from './sql/ids_sql.js';
 import { campoValor, validar } from '../utils/validacao.js';
 import { Erro } from '../utils/erro.js';
 
@@ -54,9 +55,11 @@ export class CadastroModel {
   async criar(nome, dados) {
     const { modelo, sql } = this.recurso(nome);
     this.permitir(modelo, sql, 'inserir');
-    const body = validar(modelo, dados);
+    const automatico=chavesAutomaticas[nome];
+    const entrada={...dados};if(automatico)delete entrada[automatico];
+    const body = validar(automatico?{...modelo,fields:modelo.fields.filter(f=>f.name!==automatico)}:modelo, entrada);
     return this.executarSQL(
-      sql.inserir,
+      automatico?TRAVAR_ID+idsSQL[nome]+sql.inserir:sql.inserir,
       { ...body, dados: JSON.stringify(body) },
       { transaction: true }
     );

@@ -30,7 +30,7 @@ export const consultas = {
   },
   "imoveis": {
     listar: "SELECT coalesce(json_agg(x ORDER BY id),'[]') FROM Imovel x;",
-    buscar: "SELECT row_to_json(x) FROM Imovel x WHERE id=:'id'::integer;",
+    buscar: "SELECT row_to_json(x) FROM (SELECT i.*,CASE WHEN h.id_imovel IS NOT NULL THEN 'CASA' ELSE 'APARTAMENTO' END tipo,h.area_terreno,h.qtd_pavimento,h.possui_quintal,a.numero_unidade,a.andar,a.nome_condominio,a.valor_condominio,a.qtd_vagas FROM Imovel i LEFT JOIN Casa h ON h.id_imovel=i.id LEFT JOIN Apartamento a ON a.id_imovel=i.id WHERE i.id=:'id'::integer) x;",
     inserir: "SELECT agr_imovel(:'dados'::jsonb);",
     atualizar: "SELECT agr_imovel(:'dados'::jsonb);",
     excluir: "DELETE FROM Imovel x WHERE id=:'id'::integer RETURNING row_to_json(x);",
@@ -45,7 +45,7 @@ export const consultas = {
   },
   "propostas": {
     listar: "SELECT coalesce(json_agg(x ORDER BY id),'[]') FROM Proposta x;",
-    buscar: "SELECT row_to_json(x) FROM Proposta x WHERE id=:'id'::integer;",
+    buscar: "SELECT row_to_json(x) FROM (SELECT p.*,(SELECT coalesce(json_agg(json_build_object('cpf_cliente',trim(t.cpf_cliente),'papel',t.papel,'renda_comprometida',t.renda_comprometida)),'[]') FROM Participa t WHERE t.id_proposta=p.id) participantes FROM Proposta p WHERE p.id=:'id'::integer) x;",
     inserir: "SELECT agr_proposta(:'dados'::jsonb);",
     atualizar: "SELECT agr_proposta(:'dados'::jsonb);",
     excluir: "WITH d AS (DELETE FROM Participa WHERE id_proposta=:'id'::integer) DELETE FROM Proposta x WHERE id=:'id'::integer RETURNING row_to_json(x);",
@@ -80,7 +80,7 @@ export const consultas = {
   },
   "pagamentos": {
     listar: "SELECT coalesce(json_agg(x ORDER BY id),'[]') FROM Pagamento x;",
-    buscar: "SELECT row_to_json(x) FROM Pagamento x WHERE id=:'id'::integer;",
+    buscar: "SELECT row_to_json(x) FROM (SELECT p.*,(SELECT coalesce(json_agg(json_build_object('numero_parcela',d.numero_parcela,'valor_alocado',d.valor_alocado)),'[]') FROM Distribui_Se_Em d WHERE d.id_pagamento=p.id) alocacoes FROM Pagamento p WHERE p.id=:'id'::integer) x;",
     inserir: "SELECT agr_pagamento(:'dados'::jsonb);",
   },
   "distribuicoes": {

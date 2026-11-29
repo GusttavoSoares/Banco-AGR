@@ -1,14 +1,7 @@
-import 'dotenv/config';
 import { spawn } from 'node:child_process';
 
-
-console.log("HOST:", process.env.PGHOST);
-console.log("DATABASE:", process.env.PGDATABASE);
-console.log("USER:", process.env.PGUSER);
-console.log("SSL:", process.env.PGSSLMODE);
-
 export class BancoError extends Error {
-  constructor(message,status=503){super(message);this.status=status;}
+  constructor(message,status=503,sqlstate=null){super(message);this.status=status;this.sqlstate=sqlstate;}
 }
 export function argumentosPSQL(values={}, transaction=false) {
   const args=['-X','-A','-t','-q','--no-password','--set=ON_ERROR_STOP=on','--set=VERBOSITY=verbose'];
@@ -39,13 +32,23 @@ export function executar(sql, values={}, {transaction=false}={}) {
     child.stdin.on('error',()=>{});
     child.on('close',code=>{
       if(code!==0){
-        const state=stderr.match(/\b(23505|23503|23502|23514|P0001|22001|22007|22008|22P02|42P01|42703|28P01|3D000)\b/)?.[1];
-        const rule=state==='P0001'?stderr.match(/P0001:\s*([^\r\n]+)/)?.[1]:null;
-        const messages={23505:'Já existe um registro com essa chave.',23503:'O registro está relacionado a outro cadastro ou a referência não existe.',23502:'Preencha os campos obrigatórios.',23514:'O valor não é aceito pelas regras do seu banco.',22001:'Um texto excedeu o tamanho definido na sua tabela.',22007:'Data inválida.',22008:'Data inválida.','22P02':'Um campo tem valor incompatível com seu tipo.','42P01':'Uma tabela do seu script não foi encontrada no banco configurado.',42703:'Um campo do seu script não foi encontrado.','28P01':'Confira o usuário e a senha do PostgreSQL.','3D000':'O banco configurado não existe.'};
-        return finish(new BancoError(rule||messages[state]||'Não foi possível executar o comando no PostgreSQL.',state==='P0001'?422:state?.startsWith('23')?409:state?.startsWith('22')?422:503));
+        return finish(erroPSQL(stderr));
       }
       try{finish(null,stdout.trim()?JSON.parse(stdout.trim()):null);}catch{finish(new BancoError('O PostgreSQL retornou uma resposta inesperada.',500));}
     });
     child.stdin.end(sql+'\n');
   });
+}
+
+// Exibe somente a mensagem primária: sem SQL, DETAIL ou valores de registros.
+export function erroPSQL(stderr){
+ let texto=String(stderr||'');if(process.env.PGPASSWORD)texto=texto.replaceAll(process.env.PGPASSWORD,'[senha omitida]');
+ const match=texto.match(/(?:ERROR|ERRO|FATAL|PANIC):\s*([0-9A-Z]{5}):\s*([^\r\n]+)/i);
+ const code=match?.[1]?.toUpperCase(),primary=match?.[2]?.trim();
+ const messages={23505:'Já existe um registro com essa chave.',23503:'O registro está relacionado a outro cadastro ou a referência não existe.',23502:'Preencha os campos obrigatórios.',23514:'O valor não é aceito pelas regras do seu banco.',22003:'O número informado excede o tamanho aceito pelo banco.',22001:'Um texto excedeu o tamanho definido na tabela.',22007:'Data inválida.',22008:'Data inválida.','22P02':'Um campo tem valor incompatível com seu tipo.','42P01':'Tabela não encontrada na conexão atual.','42703':'Campo não encontrado na conexão atual.','42883':'Função ou operador não encontrado.','42702':'A consulta contém uma referência ambígua.','42601':'A consulta contém um erro de sintaxe.','28P01':'Confira o usuário e a senha do PostgreSQL.','3D000':'O banco configurado não existe.'};
+ const connection=/channel binding/i.test(texto)?'O cliente psql não conseguiu negociar channel binding. Confira a versão do psql e PGCHANNELBINDING.':/no password supplied/i.test(texto)?'A senha não foi enviada. Confira PGPASSWORD no .env.':/could not translate host name|Name or service not known/i.test(texto)?'Não foi possível localizar o host. Confira PGHOST e a internet.':/Connection refused|could not connect|timeout expired|connection.*failed/i.test(texto)?'Não foi possível conectar ao PostgreSQL. Confira host, porta, internet e SSL.':null;
+ let message=code==='P0001'?primary:messages[code]||primary||connection||'O psql encerrou sem uma resposta válida. Execute npm run diagnostico:relatorios para obter o diagnóstico.';
+ if(primary&&code?.startsWith('42')&&primary!==message)message+=' '+primary;
+ if(code)message+=' [SQLSTATE '+code+']';
+ return new BancoError(message,code==='P0001'||code?.startsWith('22')?422:code?.startsWith('23')?409:code?.startsWith('42')?500:503,code||null);
 }

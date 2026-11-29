@@ -17,10 +17,11 @@ export function criarRouter({ cadastro, relatorio, sistema, view }) {
     const [recurso, ...ids] = partes;
     const metodo = req.method;
 
-    if (recurso === 'dados' || recurso === 'saude') {
+    if (recurso === 'dados' || recurso === 'saude' || recurso === 'painel') {
       if (metodo !== 'GET' || ids.length !== 0) {
         throw new Erro('Operação não permitida.', 405);
       }
+      if(recurso==='painel')return sistema.painel(req,res);
       return recurso === 'dados'
         ? sistema.carregar(req, res)
         : sistema.saude(req, res);

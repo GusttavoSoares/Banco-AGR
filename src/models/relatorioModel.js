@@ -12,6 +12,8 @@ export class RelatorioModel {
     if (!Object.hasOwn(relatorios, nome)) {
       throw new Erro('Relatório inexistente.', 404);
     }
-    return this.executarSQL(relatorios[nome], validarFiltros(filtros));
+    const valores=validarFiltros(filtros);
+    if(nome==='ranking')valores.referencia=valores.fim;
+    return this.executarSQL(relatorios[nome],valores);
   }
 }

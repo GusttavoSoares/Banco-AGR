@@ -1,20 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>AGR · Financiamento imobiliário</title>
- <link rel="stylesheet" href="/css/styles.css">
- <script type="module" src="/js/main.js"></script>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#121c36"><title>AGR | Gestão de crédito imobiliário</title>
+ <link rel="stylesheet" href="/css/styles.css"><script type="module" src="/js/main.js"></script>
 </head>
 <body data-pagina="{{pagina}}">
- <aside><a class="brand" href="/">agr<span>.</span></a><p>CRÉDITO IMOBILIÁRIO</p><nav id="nav" aria-label="Menu"></nav><div class="sidebar-note">Sistema de financiamento<br>PostgreSQL · Banco AGR</div></aside>
- <main>
-  <header><div><span class="eyebrow">BANCO AGR</span><h1 id="title">Visão geral</h1><p id="subtitle">Carregando seu banco…</p></div><div class="actions"><button id="reload" class="secondary">Atualizar</button><button id="export" class="secondary" hidden>Exportar CSV</button><button id="new" class="primary" hidden>Novo cadastro</button></div></header>
-  <div id="filters" hidden><input id="search" type="search" placeholder="Buscar nesta tela — CPF, nome ou outro dado" aria-label="Buscar nesta tela"></div>
-  {{conteudo}}
+ <a href="#content" class="skip-link">Pular para o conteúdo</a>
+ <button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Fechar menu" hidden></button>
+ <aside id="sidebar" class="sidebar">
+  <div class="drawer-header"><a class="brand" href="/" aria-label="AGR, página inicial"><span class="brand-symbol">A</span><span>AGR<small>CRÉDITO IMOBILIÁRIO</small></span></a><button id="sidebar-close" class="icon-button" aria-label="Fechar menu">✕</button></div>
+  <div class="workspace-label"><span class="workspace-mark">AG</span><span>Gestão de financiamentos<small>Seu espaço de trabalho</small></span></div>
+  <nav id="nav" aria-label="Navegação principal"></nav>
+  <div class="sidebar-footer"><span class="sidebar-avatar">AG</span><span>Banco AGR<small>Central de operações</small></span><span class="version">v4.1</span></div>
+ </aside>
+ <main class="main">
+  <div class="topbar"><div class="topbar-left"><button id="menu-toggle" class="icon-button" aria-controls="sidebar" aria-label="Abrir menu" aria-expanded="false">☰</button><span class="breadcrumb">Workspace <span>/</span> <b id="breadcrumb-current">Visão geral</b></span></div><div class="topbar-right"><span class="connection" id="connection"><i></i>Conectando</span><span class="topbar-avatar">AG</span></div></div>
+  <div class="page-shell">
+   <header class="page-header"><div><span class="eyebrow" id="eyebrow">PAINEL DE GESTÃO</span><h1 id="title">Carregando…</h1><p id="subtitle">Buscando suas informações.</p></div><div class="actions"><button id="reload" class="secondary" title="Atualizar dados">Atualizar</button><button id="export" class="secondary" hidden>Exportar CSV</button><button id="new" class="primary" hidden>Novo cadastro</button></div></header>
+   <nav id="tabs" class="tabs" aria-label="Áreas relacionadas" hidden></nav>
+   <div id="filters" class="list-toolbar" hidden><label class="search-box"><span id="search-icon"></span><input id="search" type="search" placeholder="Buscar nesta tela…" aria-label="Buscar nesta tela"></label><span class="result-count" id="result-count"></span><div id="view-switch" class="segmented" hidden><button data-view="cards" aria-label="Exibir cartões">Cartões</button><button data-view="table" aria-label="Exibir tabela">Tabela</button></div></div>
+   {{conteudo}}
+   <footer class="page-footer"><span>AGR · Gestão de crédito imobiliário</span><span>Informações atualizadas do seu banco</span></footer>
+  </div>
  </main>
- <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-header"><h2 id="modal-title"></h2><button id="close" class="secondary">Fechar</button></div><div id="modal-body"></div></dialog>
+ <dialog id="modal" aria-labelledby="modal-title" aria-describedby="modal-description"><div class="dialog-header"><div><span class="eyebrow">BANCO AGR</span><h2 id="modal-title"></h2><p id="modal-description"></p></div><button id="close" class="icon-button" aria-label="Fechar">✕</button></div><div id="modal-body"></div></dialog>
  <div id="toast" role="status" hidden></div>
 </body>
 </html>

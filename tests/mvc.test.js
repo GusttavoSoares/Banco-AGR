@@ -21,6 +21,7 @@ test('a view e todos os seus módulos públicos carregam nos novos caminhos', as
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /text\/html/);
     assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
+    assert.equal(response.headers.get('cache-control'),'no-store');
     const html = await response.text();
     const assets = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)]
       .map(match => match[1]);
@@ -69,7 +70,7 @@ test('controller cria cadastro com transação e resposta 201', async () => {
     });
     assert.equal(response.status, 201);
     assert.deepEqual(await response.json(), data);
-    assert.equal(calls[0].sql, consultas.agencias.inserir);
+    assert(calls[0].sql.endsWith(consultas.agencias.inserir));assert.match(calls[0].sql,/pg_advisory_xact_lock/);assert.equal(calls[0].values.codigo,undefined);
     assert.equal(calls[0].values.nome, data.nome);
     assert.equal(calls[0].options.transaction, true);
   });
@@ -143,12 +144,12 @@ test('erros de entrada e métodos inválidos têm respostas HTTP controladas', a
 
 test('as áreas usam páginas próprias e módulos públicos separados', async () => {
  await comServidor(async () => [], async base => {
-  for(const path of ['/clientes','/imoveis','/propostas','/analises','/contratos','/pagamentos','/agencias','/relatorios/credito']){
+  for(const path of ['/relatorios','/clientes','/imoveis','/propostas','/analises','/contratos','/pagamentos','/agencias','/relatorios/credito']){
    const response=await fetch(base+path);assert.equal(response.status,200,path);
    const html=await response.text();assert(!html.includes('{{conteudo}}'));
    assert.match(html,/data-pagina=/);assert.match(html,/id="content"/);
   }
-  for(const name of ['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios']){
+  for(const name of ['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios','icones','numeros','configuracao']){
    assert.equal((await fetch(base+'/js/'+name+'.js')).status,200,name);
   }
   assert.equal((await fetch(base+'/relatorios/invalido')).status,404);

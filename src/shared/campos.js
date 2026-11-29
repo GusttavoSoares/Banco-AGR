@@ -244,3 +244,6 @@ export const modelos = {
     ]
   },
 };
+
+// Identificadores internos preenchidos exclusivamente pelo backend.
+export const chavesAutomaticas={agencias:'codigo',funcionarios:'matricula',imoveis:'id',propostas:'id',analises:'id',avaliacoes:'id',contratos:'numero',registros:'id',pagamentos:'id'};

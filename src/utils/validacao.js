@@ -24,6 +24,7 @@ export function campoValor(field,value){
     throw new Erro(field.label+': selecione Sim ou Não.');
   }
   if(typeof value!=='string'||value.includes('\0'))throw new Erro(field.label+': texto inválido.');
+  if(['cpf','cpf_cliente'].includes(field.name)&&! /^[0-9]{11}$/.test(value))throw new Erro(field.label+': informe exatamente 11 dígitos, sem pontuação.');
   if(field.type==='date'){
     const d=new Date(value+'T00:00:00Z');
     if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value)throw new Erro(field.label+': data inválida.');
@@ -66,10 +67,8 @@ export function validarFiltros(params) {
   for (const name of ['proposta', 'contrato', 'limite']) {
     campoValor({ type: 'integer', label: name, required: true }, values[name]);
   }
-  if (values.inicio > values.fim || Number(values.limite) < 1 ||
-      Number(values.limite) > 1000) {
-    throw new Erro('Período ou limite inválido.');
-  }
+  if(values.inicio>values.fim)throw new Erro('A data inicial não pode ser posterior à data final.');
+  if(Number(values.limite)<1||Number(values.limite)>1000)throw new Erro('Informe de 1 a 1000 clientes para o ranking.');
   if (!['valor', 'quantidade'].includes(values.ordem) ||
       !['PRICE', 'SAC'].includes(values.sistema)) {
     throw new Erro('Opção inválida.');

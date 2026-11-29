@@ -1,6 +1,6 @@
 {
   "name": "banco-agr-mvc",
-  "version": "3.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,9 +9,8 @@
   "scripts": {
     "start": "node --env-file=.env server.js",
     "test": "node --test",
-    "test:banco": "node --env-file=.env scripts/testar-banco.js"
-  },
-  "dependencies": {
-    "dotenv": "^18.0.10"
+    "test:banco": "node --env-file=.env scripts/testar-banco.js",
+    "diagnostico": "node --env-file=.env scripts/diagnostico.js",
+    "diagnostico:relatorios": "node --env-file=.env scripts/diagnosticar-relatorios.js"
   }
 }

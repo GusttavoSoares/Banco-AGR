@@ -11,7 +11,7 @@ const grupos={
  agencias:'cadastros',funcionarios:'cadastros',cartorios:'cadastros'
 };
 const relatorios=['credito','atrasos','devedores','ranking','tramitacao','historico','carteira','capacidade','situacao','extrato'];
-const modulos=['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios'];
+const modulos=['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios','icones','numeros','configuracao'];
 const arquivos={
  '/css/styles.css':{file:new URL('../../public/css/styles.css',import.meta.url),type:'text/css; charset=utf-8'},
  '/js/campos.js':{file:new URL('../shared/campos.js',import.meta.url),type:'text/javascript; charset=utf-8'}
@@ -20,7 +20,7 @@ for(const nome of modulos)arquivos['/js/'+nome+'.js']={
  file:new URL('../../public/js/'+nome+'.js',import.meta.url),type:'text/javascript; charset=utf-8'
 };
 const headers=type=>({
- 'Content-Type':type,'X-Content-Type-Options':'nosniff',
+ 'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'"
 });
 export class ViewController {
@@ -33,7 +33,9 @@ export class ViewController {
   let pagina='inicio',template='inicio';
   if(caminho!=='/'){
    const partes=caminho.split('/').filter(Boolean);
-   if(partes[0]==='relatorios'&&partes.length===2&&relatorios.includes(partes[1])){
+   if(partes[0]==='relatorios'&&partes.length===1){
+    pagina='relatorios';template='relatorios';
+   }else if(partes[0]==='relatorios'&&partes.length===2&&relatorios.includes(partes[1])){
     pagina='rel:'+partes[1];template='relatorios';
    }else if(partes.length===1&&Object.hasOwn(modelos,partes[0])&&Object.hasOwn(grupos,partes[0])){
     pagina=partes[0];template=grupos[pagina];
