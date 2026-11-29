@@ -1,68 +1,137 @@
 # Banco AGR
 
-Aplicação de gestão de financiamento imobiliário, com cadastro, consulta, edição e exclusão de dados das 15 tabelas do modelo original.
+Aplicação de crédito imobiliário baseada nos RF1 a RF25 da especificação do trabalho prático. Frontend com HTML, CSS e JavaScript, backend em MVC com Node.js nativo e PostgreSQL no Neon.
 
-- Frontend: HTML, CSS e JavaScript.
-- Backend: Node.js, usando módulos nativos.
-- Banco de dados: PostgreSQL hospedado no Neon.
-- Acesso ao banco: executável psql, com consultas SQL escritas à mão.
+Não usa Express, ORM, driver `pg` ou dependências npm. As consultas SQL são escritas à mão nos arquivos `cadastros_sql.js`, `relatorios_sql.js` e `sistema_sql.js`. O backend executa o programa `psql` e também serve as páginas.
 
-A aplicação não utiliza pacotes npm, ORM ou o driver pg. O backend serve o frontend, portanto um único comando inicia os dois.
+## O que vem na pasta
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `server.js` | Inicia o servidor |
+| `src/routes/router.js` | Rotas da aplicação e da API |
+| `src/controllers/` | Controllers de cadastros, relatórios, sistema e páginas |
+| `src/models/` | Regras das operações e acesso aos dados |
+| `src/models/sql/` | SQL escrito à mão, com nomes terminados em `_sql.js` |
+| `src/config/database.js` | Executa o psql com as variáveis do .env |
+| `src/views/layout.html` | Menu e estrutura comum |
+| `src/views/pages/` | Páginas separadas por área |
+| `public/js/` | Módulos da interface, formulários e relatórios |
+| `public/css/` | Estilo da aplicação |
+| `database/banco.sql` | Cria as 16 tabelas e todas as regras em um banco vazio |
+| `database/recriar.sql` | Apaga as tabelas do modelo AGR e cria o modelo atualizado completo |
+| `database/dados_demo.sql` | Dados fictícios opcionais para demonstração |
+| `docs/REQUISITOS.md` | Correspondência dos 25 requisitos com as telas e os testes |
+| `docs/ALTERACOES_BANCO.md` | Alterações necessárias em relação ao seu SQL original |
+| `tests/` | Testes com Node nativo |
+
+Os arquivos `database/estrutura.sql` e `database/regras.sql` são os componentes usados para montar os dois scripts completos. Você não precisa executá-los separadamente.
 
 ## Requisitos
 
 - Node.js 24 ou superior, com npm.
-- Cliente psql atualizado, com libpq 13 ou superior para suportar channel binding.
-- Projeto no Neon com o banco neondb e seus dados de conexão.
-- Internet e navegador.
+- Cliente PostgreSQL `psql` atualizado. Para `PGCHANNELBINDING=require`, use libpq/psql 13 ou superior.
+- Projeto e banco no Neon, conexão com a internet e navegador.
 
-O servidor PostgreSQL fica no Neon. Não é necessário instalar ou iniciar um servidor de banco local. O cliente psql precisa estar instalado no computador que executa o backend.
+O banco fica no Neon. A aplicação precisa do cliente psql no seu computador; não precisa de um servidor PostgreSQL local em execução.
 
-## Criar as tabelas no Neon
+## 1. Preparar o Node e o psql
 
-Esta etapa é feita uma vez. Se as 15 tabelas já existem na branch e no banco usados pela aplicação, pule para a configuração do .env.
+### Windows — PowerShell
 
-### 1. Preparar o script
+Se ainda não instalou o Node, use o instalador LTS do [site oficial](https://nodejs.org/en/download), ou o Windows Package Manager:
 
-Mantenha o script original em database/banco.sql, com codificação UTF-8.
-
-Retire estas linhas, caso estejam presentes:
-
-~~~sql
-CREATE DATABASE BANCO_AGR;
-\connect banco_agr
+~~~powershell
+winget install --id OpenJS.NodeJS.LTS -e
 ~~~
 
-O banco utilizado agora é neondb, disponibilizado pelo Neon. O script deve começar em CREATE DOMAIN uf_brasil.
+Feche e abra o VS Code depois da instalação. Confira:
 
-Mantenha todos os CREATE DOMAIN e CREATE TABLE originais, preservando nomes, campos, tipos, chaves e relacionamentos.
-
-### 2. Executar no SQL Editor
-
-1. Acesse o [painel do Neon](https://console.neon.tech).
-2. Abra seu projeto e entre em SQL Editor.
-3. Selecione a mesma branch dos dados de conexão da aplicação e o banco neondb.
-4. Cole o script preparado, com os domínios e as tabelas.
-5. Clique em Run e confira se a execução terminou sem erros.
-
-Para listar as tabelas, execute no SQL Editor:
-
-~~~sql
-SELECT table_name
-FROM information_schema.tables
-WHERE table_schema = 'public'
-  AND table_type = 'BASE TABLE'
-ORDER BY table_name;
+~~~powershell
+node --version
+npm.cmd --version
 ~~~
 
-Confira se as 15 tabelas do modelo aparecem.
+Se instalou o Node 26 pelo fnm e ele não for reconhecido neste terminal:
 
-## Configurar o .env
+~~~powershell
+$env:Path += ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+$env:Path += ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+fnm use 26
+node --version
+~~~
 
-Abra a pasta Banco AGR no VS Code. Na raiz, onde estão package.json e server.js, crie ou edite o arquivo .env:
+Para obter o psql, use a instalação do PostgreSQL com as Command Line Tools: [PostgreSQL para Windows](https://www.postgresql.org/download/windows/). Se você já conseguiu conectar ao Neon pelo psql, reutilize essa instalação.
+
+Para localizar o executável:
+
+~~~powershell
+$agrPsql = (Get-Command psql -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if (-not $agrPsql) {
+    $agrPsql = Get-ChildItem "C:\Program Files\PostgreSQL" -Filter psql.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $agrPsql) { throw "psql não encontrado. Instale as Command Line Tools ou informe o caminho da sua instalação." }
+$agrPsql = $agrPsql -replace '\\', '/'
+$agrPsql
+& $agrPsql --version
+~~~
+
+Guarde o caminho exibido para o `.env`.
+
+### Linux — Ubuntu/Debian com Bash
+
+Instale o cliente PostgreSQL:
+
+~~~bash
+sudo apt update
+sudo apt install -y postgresql-client curl ca-certificates
+~~~
+
+Se já tiver Node 24 ou superior, pule a instalação. Para instalar Node 24 usando nvm:
+
+~~~bash
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+export NVM_DIR="$HOME/.nvm"
+. "$NVM_DIR/nvm.sh"
+nvm install 24
+nvm use 24
+nvm alias default 24
+~~~
+
+Confira:
+
+~~~bash
+node --version
+npm --version
+psql --version
+command -v psql
+~~~
+
+Em outras distribuições, instale os mesmos requisitos com o gerenciador de pacotes correspondente. Execute a aplicação com seu usuário, sem sudo.
+
+## 2. Abrir a pasta e configurar o .env
+
+Extraia o ZIP e abra a pasta **Banco AGR** no VS Code. O terminal deve estar na pasta que contém `package.json` e `server.js`.
+
+Windows:
+
+~~~powershell
+Copy-Item .env.example .env
+~~~
+
+Linux:
+
+~~~bash
+cp .env.example .env
+~~~
+
+Se já tem um `.env` funcionando, mantenha seu arquivo. Não execute a cópia acima sobre ele.
+
+Preencha o `.env` com as informações da conexão do seu projeto Neon:
 
 ~~~dotenv
-PGHOST=ep-autumn-shape-b6xjmrlh-pooler.c-2.sa-east-1.aws.neon.tech
+PGHOST=SEU_HOST_DA_NEON
 PGPORT=5432
 PGDATABASE=neondb
 PGUSER=neondb_owner
@@ -73,196 +142,43 @@ PSQL_PATH=psql
 PORT=3000
 ~~~
 
-Substitua SUA_SENHA_REAL_DA_NEON pela senha fornecida pelo Neon.
-
-O host, usuário e banco devem corresponder aos dados exibidos no botão Connect do seu projeto. Se usar outro projeto ou branch, atualize esses valores.
-
-Mantenha PGSSLMODE e PGCHANNELBINDING conforme o exemplo. O backend repassa essas variáveis ao psql.
-
-No Windows, se psql não estiver no PATH, coloque seu caminho completo em PSQL_PATH, conforme a seção abaixo.
-
-O arquivo .env contém a senha e deve permanecer fora do Git. Mantenha esta linha no .gitignore:
-
-~~~gitignore
-.env
-~~~
-
-## Executar no Windows
-
-Use o PowerShell no terminal do VS Code.
-
-### 1. Instalar e conferir o Node.js
-
-Se ainda não tiver Node, baixe o instalador Windows .msi da versão LTS no [site oficial](https://nodejs.org/en/download). Use Node 24 ou superior.
-
-Depois da instalação, feche e abra o VS Code novamente.
-
-Confira:
-
-~~~powershell
-node --version
-npm.cmd --version
-~~~
-
-### 2. Instalar o cliente psql
-
-Se o psql já estiver instalado, pule a instalação.
-
-O instalador disponível em [PostgreSQL para Windows](https://www.postgresql.org/download/windows/) oferece o componente Command Line Tools, que contém o psql. Selecione esse componente durante a instalação.
-
-O backend precisa do cliente. Não é necessário manter um servidor PostgreSQL local em execução para acessar o Neon.
-
-### 3. Localizar o psql
-
-Abra a pasta Banco AGR e, em seguida, Terminal > Novo Terminal.
-
-Execute na raiz do projeto:
-
-~~~powershell
-$agrPsql = (Get-Command psql -CommandType Application -ErrorAction SilentlyContinue |
-    Select-Object -First 1).Source
-
-if (-not $agrPsql) {
-    $agrPsql = Get-ChildItem "C:\Program Files\PostgreSQL" -Filter psql.exe -Recurse -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -ExpandProperty FullName
-}
-
-if (-not $agrPsql) {
-    throw "psql.exe não encontrado. Confira a instalação de Command Line Tools."
-}
-
-$agrPsql = $agrPsql -replace '\\', '/'
-
-$agrPsql
-
-& $agrPsql --version
-~~~
-
-Se instalou o cliente em outro diretório e ele não foi encontrado, informe o caminho completo:
-
-~~~powershell
-$agrPsql = Read-Host "Cole o caminho completo do psql.exe, sem aspas"
-& $agrPsql --version
-~~~
-
-Copie o caminho encontrado para PSQL_PATH no .env, mantendo as aspas. Use barras / no caminho.
-
-Salve o arquivo .env com sua senha real do Neon.
-
-### 4. Iniciar a aplicação
-
-Com as tabelas criadas no Neon e o .env configurado, execute na raiz do projeto:
-
-~~~powershell
-npm.cmd start
-~~~
-
-Abra:
-
-[http://localhost:3000](http://localhost:3000)
-
-Mantenha o terminal aberto enquanto utiliza a aplicação.
-
-## Executar no Linux
-
-Os comandos de instalação abaixo são para Ubuntu e Debian com Bash. Em outras distribuições, instale os mesmos requisitos com o gerenciador de pacotes correspondente.
-
-### 1. Instalar o cliente PostgreSQL e as ferramentas necessárias
-
-~~~bash
-sudo apt update
-sudo apt install -y postgresql-client curl ca-certificates
-~~~
-
-Confira:
-
-~~~bash
-psql --version
-~~~
-
-O pacote postgresql-client instala o cliente usado pelo backend. O servidor do banco permanece no Neon.
-
-### 2. Instalar o Node.js 24
-
-Se já tiver Node 24 ou superior e npm, pule a instalação e confira as versões.
-
-Para instalar pelo nvm:
-
-~~~bash
-export NVM_DIR="$HOME/.nvm"
-
-curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
-
-. "$NVM_DIR/nvm.sh"
-
-nvm install 24
-nvm use 24
-nvm alias default 24
-
-node --version
-npm --version
-~~~
-
-Execute a aplicação com seu usuário, sem sudo.
-
-### 3. Abrir o projeto e configurar o .env
-
-Abra a pasta Banco AGR no VS Code e abra um terminal na raiz, onde estão package.json e server.js.
-
-Use o modelo de .env da seção de configuração, com os dados do Neon.
-
-Normalmente, basta manter:
+No Windows, se psql não estiver no PATH, substitua PSQL_PATH pelo caminho completo encontrado antes, por exemplo:
 
 ~~~dotenv
-PSQL_PATH=psql
+PSQL_PATH="C:/Program Files/PostgreSQL/17/bin/psql.exe"
 ~~~
 
-Para descobrir o caminho completo:
+O número da pasta depende da versão instalada no seu computador. Use seu caminho real. Não coloque aspas extras dentro da senha. O `.env` está no `.gitignore` e não deve ser enviado ao Git.
 
-~~~bash
-command -v psql
+## 3. Construir o banco no Neon
+
+Pare a aplicação, se estiver aberta. No painel do Neon, abra o **SQL Editor** e selecione a branch e o banco usados no seu `.env`.
+
+Escolha **um** dos scripts:
+
+- **Banco vazio:** abra `database/banco.sql`, copie todo o conteúdo no SQL Editor e execute.
+- **Reconstruir suas tabelas originais:** abra `database/recriar.sql`, copie todo o conteúdo no SQL Editor e execute. **Este script apaga os registros das tabelas AGR e recria o modelo.** Faça uma cópia dos dados que quiser manter antes de executá-lo.
+
+Os dois scripts já contêm as tabelas, domínios, funções e gatilhos. Não execute banco.sql depois de recriar.sql. Não execute CREATE DATABASE no Neon. Nenhum desses scripts é executado automaticamente pelo servidor Node.
+
+O modelo possui as 15 tabelas originais ajustadas e a nova tabela `Participa`. Não inclui tabelas de login, auditoria ou outras entidades adicionais.
+
+Confira no SQL Editor:
+
+~~~sql
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+ORDER BY table_name;
 ~~~
 
-Se necessário, coloque o caminho retornado em PSQL_PATH.
+Em um banco dedicado a este projeto, o resultado deve conter 16 tabelas.
 
-### 4. Iniciar a aplicação
+Opcionalmente, execute `database/dados_demo.sql` uma vez para carregar dados fictícios. Eles mostram titular e coproponente de agências diferentes, análises e avaliações anteriores, contrato assinado, pagamento parcial, parcelas em atraso e pendências de tramitação.
 
-Com as tabelas criadas no Neon e o .env configurado, execute:
+## 4. Iniciar o front e o back
 
-~~~bash
-npm start
-~~~
-
-Abra:
-
-[http://localhost:3000](http://localhost:3000)
-
-Mantenha o terminal aberto enquanto utiliza a aplicação.
-
-## Conferir a conexão
-
-Com a aplicação rodando, abra:
-
-[http://localhost:3000/api/saude](http://localhost:3000/api/saude)
-
-Quando a conexão estiver funcionando, a resposta será:
-
-~~~json
-{
-  "ok": true,
-  "banco": "neondb"
-}
-~~~
-
-## Primeira utilização
-
-As tabelas começam vazias, pois o script cria apenas a estrutura.
-
-Cadastre uma agência e depois um cliente pela interface para testar. Os registros serão exibidos nas respectivas telas e armazenados no Neon.
-
-## Próximas execuções
-
-Abra um terminal na raiz do projeto e execute o comando do seu sistema.
+Na raiz do projeto, use o comando do seu sistema.
 
 Windows:
 
@@ -276,15 +192,59 @@ Linux:
 npm start
 ~~~
 
-Também é possível iniciar diretamente no Windows ou Linux:
+Ou, em qualquer sistema:
 
-~~~bash
+~~~text
 node --env-file=.env server.js
 ~~~
 
-Não é necessário executar npm install, pois esta versão não possui dependências npm.
+Não precisa executar npm install. Abra [http://localhost:3000](http://localhost:3000). Mantenha o terminal aberto. Para parar, pressione Ctrl+C.
 
-Depois de alterar o .env, pare a aplicação com Ctrl+C e execute o comando novamente.
+Confira a conexão em [http://localhost:3000/api/saude](http://localhost:3000/api/saude). A resposta deve indicar `ok: true` e o banco `neondb`. Se a conexão funcionar, mas as telas informarem tabela ou coluna inexistente, confira se executou o script atualizado na mesma branch e no mesmo banco do `.env`.
 
-Para parar a aplicação, pressione Ctrl+C. Os dados continuam armazenados no Neon.
+## 5. Usar a aplicação
 
+Sem os dados demonstrativos, comece cadastrando:
+
+1. Agências, cartórios, funcionários e clientes.
+2. Imóveis, escolhendo casa ou apartamento e preenchendo seus dados específicos.
+3. Propostas, com exatamente um titular e, se necessário, coproponentes.
+4. Avaliações e análises de crédito para a proposta.
+5. Aprovação da proposta e criação do contrato, selecionando análise aprovada e avaliação apta e vigentes.
+6. Assinatura, registro em cartório e pagamentos com suas alocações.
+
+Os IDs/códigos/matrículas são informados por você e precisam ser únicos. CPF deve ser informado sem pontuação. Prazos de financiamento são quantidades de meses; validade é uma data.
+
+O contrato usa o prazo e a taxa mensal da análise selecionada. O cronograma mensal PRICE ou SAC é gerado na criação, a partir do primeiro vencimento. Informe esse vencimento ao criar um contrato. Depois, as condições financeiras ficam fixas; você pode atualizar a situação formal, a assinatura e o funcionário responsável.
+
+Na tela de parcelas, é possível lançar encargos antes de a parcela receber pagamentos. O valor-base, o vencimento e a numeração ficam fixos. Um pagamento deve ser de um participante e ter alocações cuja soma corresponda exatamente ao valor pago.
+
+Use **Detalhes** na proposta para ver os participantes, análises, avaliações e documentos selecionados. Nos detalhes do contrato estão as condições aprovadas e um link para o extrato. Os relatórios ficam no menu lateral.
+
+## Cálculos e histórico
+
+Valores monetários usam NUMERIC(16,2). A taxa anual equivalente é calculada a partir da taxa mensal: `((1 + taxa_mensal/100)^12 - 1) * 100`.
+
+Para este mini-mundo, a mora é simples por dia civil sobre o saldo-base ainda aberto da parcela. A multa é aplicada uma vez após o vencimento. Os pagamentos quitam primeiro os acréscimos de atraso e depois o saldo-base. A última prestação ajusta diferenças de arredondamento da amortização.
+
+Análises e avaliações anteriores são preservadas. Para registrar uma nova decisão, cadastre outro evento. Participantes e imóvel da proposta ficam bloqueados após assinatura. Assinatura e registro são informações separadas; o estado financeiro é calculado pelos saldos na data de referência.
+
+## Testes
+
+Testes de validação, HTTP, MVC e entrega das páginas, sem precisar de banco:
+
+~~~text
+npm test
+~~~
+
+No Windows, use `npm.cmd test`.
+
+Para testar os 25 requisitos com PostgreSQL real e o psql, usando as credenciais do `.env`:
+
+~~~text
+npm run test:banco
+~~~
+
+No Windows, use `npm.cmd run test:banco`. O usuário precisa poder criar schemas no banco. O teste cria um schema com nome exclusivo, monta o modelo, executa os fluxos pela API e remove apenas esse schema ao terminar. Ele não usa recriar.sql sobre suas tabelas da aplicação.
+
+As verificações e os caminhos de cada RF estão em `docs/REQUISITOS.md`. Nenhum acesso ao seu banco Neon foi feito durante a preparação deste pacote.

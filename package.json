@@ -1,12 +1,17 @@
 {
-  "name": "agr-postgres-original",
-  "version": "1.0.0",
+  "name": "banco-agr-mvc",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "start": "node --env-file=.env server.js"
+    "start": "node --env-file=.env server.js",
+    "test": "node --test",
+    "test:banco": "node --env-file=.env scripts/testar-banco.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }

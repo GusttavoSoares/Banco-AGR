@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>AGR · Financiamento imobiliário</title>
+ <link rel="stylesheet" href="/css/styles.css">
+ <script type="module" src="/js/main.js"></script>
+</head>
+<body data-pagina="{{pagina}}">
+ <aside><a class="brand" href="/">agr<span>.</span></a><p>CRÉDITO IMOBILIÁRIO</p><nav id="nav" aria-label="Menu"></nav><div class="sidebar-note">Sistema de financiamento<br>PostgreSQL · Banco AGR</div></aside>
+ <main>
+  <header><div><span class="eyebrow">BANCO AGR</span><h1 id="title">Visão geral</h1><p id="subtitle">Carregando seu banco…</p></div><div class="actions"><button id="reload" class="secondary">Atualizar</button><button id="export" class="secondary" hidden>Exportar CSV</button><button id="new" class="primary" hidden>Novo cadastro</button></div></header>
+  <div id="filters" hidden><input id="search" type="search" placeholder="Buscar nesta tela — CPF, nome ou outro dado" aria-label="Buscar nesta tela"></div>
+  {{conteudo}}
+ </main>
+ <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-header"><h2 id="modal-title"></h2><button id="close" class="secondary">Fechar</button></div><div id="modal-body"></div></dialog>
+ <div id="toast" role="status" hidden></div>
+</body>
+</html>
