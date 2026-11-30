@@ -128,7 +128,7 @@ export const modelos = {
       {"name":"perc_multa","label":"Multa (%)","type":"number","required":true},
       {"name":"data_assinatura","label":"Assinatura","type":"date","required":false},
       {"name":"valor_contratado","label":"Valor contratado (R$)","type":"number","required":true},
-      {"name":"sistema_mortizacao","label":"Sistema de amortização","type":"text","required":true,"max":5,"choices":["PRICE","SAC"]},
+      {"name":"sistema_amortizacao","label":"Sistema de amortização","type":"text","required":true,"max":5,"choices":["PRICE","SAC"]},
       {"name":"matricula_funcionario","label":"Funcionário","type":"integer","required":true,"max":null,"choices":null,"ref":"funcionarios"},
       {"name":"id_proposta","label":"Proposta","type":"integer","required":true,"ref":"propostas"},
       {"name":"id_analise","label":"Análise aprovada","type":"integer","required":true,"ref":"analises"},

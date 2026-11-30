@@ -52,7 +52,7 @@ test('PostgreSQL real: RF1 a RF25 e regras de integridade', {
     };
     const contrato = {
       numero:2,situacao_formal:'ASSINADO',data_assinatura:shift(-5),taxa_mora_diaria:0,perc_multa:0,
-      valor_contratado:1000,sistema_mortizacao:'SAC',matricula_funcionario:1,id_proposta:3,id_analise:3,id_avaliacao:3,
+      valor_contratado:1000,sistema_amortizacao:'SAC',matricula_funcionario:1,id_proposta:3,id_analise:3,id_avaliacao:3,
       primeiro_vencimento:shift(-1)
     };
     await t.test('RF1 — cliente, atualização e CPF duplicado', async () => {

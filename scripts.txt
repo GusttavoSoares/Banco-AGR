@@ -20,7 +20,7 @@ CHECK (
     )
 );
 
-CREATE DOMAIN mortizacao AS VARCHAR(5)
+CREATE DOMAIN amortizacao AS VARCHAR(5)
 NOT NULL
 DEFAULT 'PRICE'
 CHECK (
@@ -137,7 +137,7 @@ CREATE TABLE Contrato (
     data_assinatura DATE NOT NULL,
     qtd_parcelas INTEGER NOT NULL,
     valor_contratado FLOAT NOT NULL,
-    sistema_mortizacao mortizacao NOT NULL,
+    sistema_amortizacao amortizacao NOT NULL,
     taxa_juros_anual FLOAT NOT NULL,
     numero_registro INTEGER NOT NULL,
     matricula_funcionario INTEGER NOT NULL,

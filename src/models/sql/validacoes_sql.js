@@ -16,7 +16,7 @@ export const VALIDAR_TUDO = blocoSQL(`
  OR abs(c.taxa_juros_anual::numeric-((power(1+a.taxa_mensal_aprovada::numeric/100,12)-1)*100))>0.00001
  OR (c.data_assinatura IS NOT NULL AND
  (c.data_assinatura<a.data OR c.data_assinatura> a.prazo_validade OR c.data_assinatura<v.data OR c.data_assinatura>v.prazo_validade))
- OR ${prestacaoSQL("c.valor_contratado","a.taxa_mensal_aprovada::numeric","c.qtd_parcelas","c.sistema_mortizacao::text")}>
+ OR ${prestacaoSQL("c.valor_contratado","a.taxa_mensal_aprovada::numeric","c.qtd_parcelas","c.sistema_amortizacao::text")}>
  (SELECT coalesce(sum(x.renda_comprometida),0) FROM Participa x WHERE x.id_proposta=c.id_proposta)*a.perc_comprometimento/100)
  THEN RAISE EXCEPTION 'Contrato incompatível com proposta, documentos, crédito ou capacidade de pagamento.'; END IF;
  IF EXISTS(SELECT p.id_imovel FROM Contrato c JOIN Proposta p ON p.id=c.id_proposta
