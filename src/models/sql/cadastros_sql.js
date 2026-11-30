@@ -1,4 +1,129 @@
-// Consultas SQL completas e escritas à mão. Somente valores são parametrizados.
+// Executado na transação já aberta pelo backend.
+// Não cria funções nem altera a estrutura das tabelas.
+const salvarPropostaSQL = `
+SET LOCAL agr.proposta_dados TO :'dados';
+
+DO $proposta$
+DECLARE
+    j JSONB := current_setting('agr.proposta_dados')::jsonb;
+    codigo INTEGER := (j->>'id')::integer;
+    x JSONB;
+BEGIN
+    PERFORM pg_advisory_xact_lock(20261129);
+
+    IF NOT coalesce((j->>'_editar')::boolean, false)
+       AND EXISTS (
+           SELECT 1 FROM Proposta WHERE id = codigo
+       )
+    THEN
+        RAISE EXCEPTION 'Já existe proposta com esse ID.';
+    END IF;
+
+    IF coalesce((j->>'_editar')::boolean, false)
+       AND NOT EXISTS (
+           SELECT 1 FROM Proposta WHERE id = codigo
+       )
+    THEN
+        RAISE EXCEPTION 'Proposta não encontrada.';
+    END IF;
+
+    INSERT INTO Proposta (
+        id,
+        data_abertura,
+        valor_solicitado,
+        valor_imovel_informado,
+        prazo_desejado,
+        situacao,
+        id_imovel,
+        agencia_codigo
+    )
+    VALUES (
+        codigo,
+        (j->>'data_abertura')::date,
+        (j->>'valor_solicitado')::numeric,
+        (j->>'valor_imovel_informado')::numeric,
+        (j->>'prazo_desejado')::integer,
+        j->>'situacao',
+        (j->>'id_imovel')::integer,
+        (j->>'agencia_codigo')::integer
+    )
+    ON CONFLICT (id) DO UPDATE SET
+        data_abertura = EXCLUDED.data_abertura,
+        valor_solicitado = EXCLUDED.valor_solicitado,
+        valor_imovel_informado = EXCLUDED.valor_imovel_informado,
+        prazo_desejado = EXCLUDED.prazo_desejado,
+        situacao = EXCLUDED.situacao,
+        id_imovel = EXCLUDED.id_imovel,
+        agencia_codigo = EXCLUDED.agencia_codigo;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Contrato
+        WHERE id_proposta = codigo
+          AND data_assinatura IS NOT NULL
+    )
+    THEN
+        DELETE FROM Participa
+        WHERE id_proposta = codigo;
+
+        FOR x IN
+            SELECT value
+            FROM jsonb_array_elements(j->'participantes')
+        LOOP
+            INSERT INTO Participa (
+                id_proposta,
+                cpf_cliente,
+                papel,
+                renda_comprometida
+            )
+            VALUES (
+                codigo,
+                x->>'cpf_cliente',
+                x->>'papel',
+                (x->>'renda_comprometida')::numeric
+            );
+        END LOOP;
+
+    ELSIF (
+        SELECT coalesce(
+            jsonb_agg(
+                jsonb_build_object(
+                    'cpf_cliente', trim(cpf_cliente),
+                    'papel', papel,
+                    'renda_comprometida', renda_comprometida
+                )
+                ORDER BY cpf_cliente
+            ),
+            '[]'::jsonb
+        )
+        FROM Participa
+        WHERE id_proposta = codigo
+    ) IS DISTINCT FROM (
+        SELECT coalesce(
+            jsonb_agg(
+                jsonb_build_object(
+                    'cpf_cliente', trim(value->>'cpf_cliente'),
+                    'papel', value->>'papel',
+                    'renda_comprometida',
+                    (value->>'renda_comprometida')::numeric
+                )
+                ORDER BY value->>'cpf_cliente'
+            ),
+            '[]'::jsonb
+        )
+        FROM jsonb_array_elements(j->'participantes')
+    )
+    THEN
+        RAISE EXCEPTION
+            'Os participantes estão congelados pela assinatura.';
+    END IF;
+END
+$proposta$;
+
+SELECT row_to_json(p)
+FROM Proposta p
+WHERE p.id = (:'dados'::jsonb->>'id')::integer;
+`;
 export const consultas = {
   "agencias": {
     listar: "SELECT COALESCE(json_agg(a ORDER BY a.codigo),'[]'::json) FROM Agencia a;",
@@ -46,8 +171,8 @@ export const consultas = {
   "propostas": {
     listar: "SELECT coalesce(json_agg(x ORDER BY id),'[]') FROM Proposta x;",
     buscar: "SELECT row_to_json(x) FROM (SELECT p.*,(SELECT coalesce(json_agg(json_build_object('cpf_cliente',trim(t.cpf_cliente),'papel',t.papel,'renda_comprometida',t.renda_comprometida)),'[]') FROM Participa t WHERE t.id_proposta=p.id) participantes FROM Proposta p WHERE p.id=:'id'::integer) x;",
-    inserir: "SELECT agr_proposta(:'dados'::jsonb);",
-    atualizar: "SELECT agr_proposta(:'dados'::jsonb);",
+    inserir: salvarPropostaSQL,
+    atualizar: salvarPropostaSQL,
     excluir: "WITH d AS (DELETE FROM Participa WHERE id_proposta=:'id'::integer) DELETE FROM Proposta x WHERE id=:'id'::integer RETURNING row_to_json(x);",
   },
   "analises": {
