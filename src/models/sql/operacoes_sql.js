@@ -250,7 +250,7 @@ export const operacoes = {
       nullif(j->>'data_assinatura', '')::date,
       a.prazo_aprovado,
       (j->>'valor_contratado')::numeric,
-      (j->>'sistema_amortizacao')::mortizacao,
+      (j->>'sistema_amortizacao')::amortizacao,
       (
         (
           power(

@@ -18,9 +18,8 @@ Não usa Express, ORM, driver `pg` ou dependências npm. As consultas SQL são e
 | `src/views/pages/` | Páginas separadas por área |
 | `public/js/` | Módulos da interface, formulários e relatórios |
 | `public/css/` | Estilo da aplicação |
-| `database/banco.sql` | Cria as 16 tabelas e todas as regras em um banco vazio |
-| `database/recriar.sql` | Apaga as tabelas do modelo AGR e cria o modelo atualizado completo |
-| `database/dados_demo.sql` | Dados fictícios opcionais para demonstração |
+| `database/estrutura.sql` | Cria as tabelas |
+| `database/populacao.sql` | Popula as tabelas |
 | `docs/REQUISITOS.md` | Correspondência dos 25 requisitos com as telas e os testes |
 | `docs/ALTERACOES_BANCO.md` | Alterações necessárias em relação ao seu SQL original |
 | `tests/` | Testes com Node nativo |
