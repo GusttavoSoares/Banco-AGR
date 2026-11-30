@@ -1,7 +1,7 @@
 import { executar } from '../config/database.js';
 import { modelos,chavesAutomaticas } from '../shared/campos.js';
 import { consultas } from './sql/cadastros_sql.js';
-import { TRAVAR_ID,idsSQL } from './sql/ids_sql.js';
+import { gravacaoSQL } from './sql/gravacao_sql.js';
 import { campoValor, validar } from '../utils/validacao.js';
 import { Erro } from '../utils/erro.js';
 
@@ -59,7 +59,7 @@ export class CadastroModel {
     const entrada={...dados};if(automatico)delete entrada[automatico];
     const body = validar(automatico?{...modelo,fields:modelo.fields.filter(f=>f.name!==automatico)}:modelo, entrada);
     return this.executarSQL(
-      automatico?TRAVAR_ID+idsSQL[nome]+sql.inserir:sql.inserir,
+      gravacaoSQL(nome, 'inserir', sql.inserir),
       { ...body, dados: JSON.stringify(body) },
       { transaction: true }
     );
@@ -89,7 +89,7 @@ export class CadastroModel {
     }
 
     const result = await this.executarSQL(
-      sql.atualizar,
+      gravacaoSQL(nome, 'atualizar', sql.atualizar),
       { ...body, dados: JSON.stringify({ ...body, _editar: true }) },
       { transaction: true }
     );
@@ -100,9 +100,10 @@ export class CadastroModel {
   async excluir(nome, ids) {
     const { modelo, sql } = this.recurso(nome);
     this.permitir(modelo, sql, 'excluir');
+    const values = this.chave(modelo, ids);
     const result = await this.executarSQL(
-      sql.excluir,
-      this.chave(modelo, ids),
+      gravacaoSQL(nome, 'excluir', sql.excluir),
+      { ...values, dados: JSON.stringify(values) },
       { transaction: true }
     );
     if (!result) throw new Erro('Registro não encontrado.', 404);

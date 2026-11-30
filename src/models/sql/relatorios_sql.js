@@ -1,3 +1,4 @@
+import { prestacaoSQL } from './comum_sql.js';
 import { SALDOS_CTE } from './saldos_sql.js';
 export const relatorios={
 credito:`
@@ -80,7 +81,7 @@ SELECT json_build_array(json_build_object('proposta',p.id,'valor_solicitado',p.v
  'valor_imovel_informado',p.valor_imovel_informado,'renda_total',(SELECT coalesce(sum(renda_comprometida),0) FROM Participa WHERE id_proposta=p.id),
  'analise',a.id,'resultado',a.resultado,'limite_aprovado',a.limite_aprovado,'taxa_mensal',a.taxa_mensal_aprovada,
  'prazo_meses',a.prazo_aprovado,'comprometimento_maximo',a.perc_comprometimento,
- 'prestacao_estimada',CASE WHEN a.prazo_aprovado IS NULL OR a.prazo_aprovado<=0 OR a.taxa_mensal_aprovada IS NULL THEN NULL WHEN a.taxa_mensal_aprovada=0 THEN round(p.valor_solicitado::numeric/a.prazo_aprovado,2) WHEN :'sistema'='SAC' THEN round(p.valor_solicitado::numeric/a.prazo_aprovado+p.valor_solicitado::numeric*a.taxa_mensal_aprovada::numeric/100,2) ELSE round(p.valor_solicitado::numeric*(a.taxa_mensal_aprovada::numeric/100)/(1-power(1+a.taxa_mensal_aprovada::numeric/100,-a.prazo_aprovado)),2) END,
+ 'prestacao_estimada',${prestacaoSQL("p.valor_solicitado","a.taxa_mensal_aprovada::numeric","a.prazo_aprovado",":'sistema'")},
  'prestacao_maxima',(SELECT coalesce(sum(renda_comprometida),0) FROM Participa WHERE id_proposta=p.id)*a.perc_comprometimento/100,
  'avaliacao_contrato',(SELECT id_avaliacao FROM Contrato WHERE id_proposta=p.id),
  'avaliacoes',(SELECT coalesce(json_agg(json_build_object('id',v.id,'data',v.data,'valor',v.valor_avaliado,'resultado',v.resultado,'selecionada',EXISTS(SELECT 1 FROM Contrato c WHERE c.id_proposta=p.id AND c.id_avaliacao=v.id))),'[]') FROM Avaliacao v WHERE v.id_proposta=p.id)))

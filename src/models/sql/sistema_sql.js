@@ -7,18 +7,12 @@ WITH tabelas(nome) AS (VALUES
  ('analise_de_credito','id_proposta'),('analise_de_credito','parecer'),('avaliacao','parecer'),
  ('contrato','id_proposta'),('contrato','id_analise'),('contrato','id_avaliacao'),('registro','id'),
  ('registro','protocolo'),('registro','numero_contrato'),('pagamento','referencia_bancaria'),('distribui_se_em','numero_contrato')
-), funcoes(nome) AS (VALUES
- ('agr_imovel'),('agr_proposta'),('agr_contrato'),('agr_pagamento'),('agr_saldo'),('agr_validar_tudo'),('agr_cronograma'),('agr_prestacao'),
- ('agr_serializar'),('agr_validar_deferido'),('agr_historico'),('agr_bloquear_assinados'),('agr_proteger_condicoes'),('agr_proteger_parcela')
 ), pendencias AS (
  SELECT 'Tabela ausente: '||nome aviso FROM tabelas t WHERE NOT EXISTS(
  SELECT 1 FROM information_schema.tables x WHERE x.table_schema=current_schema() AND x.table_name=t.nome)
  UNION ALL
  SELECT 'Campo ausente: '||tabela||'.'||nome FROM colunas c WHERE NOT EXISTS(
  SELECT 1 FROM information_schema.columns x WHERE x.table_schema=current_schema() AND x.table_name=c.tabela AND x.column_name=c.nome)
- UNION ALL
- SELECT 'Função ausente: '||nome FROM funcoes f WHERE NOT EXISTS(
- SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=current_schema() AND p.proname=f.nome)
  UNION ALL
  SELECT 'Prazo precisa ser INTEGER: '||table_name||'.'||column_name FROM information_schema.columns
  WHERE table_schema=current_schema() AND ((table_name='proposta' AND column_name='prazo_desejado')
