@@ -14,5 +14,9 @@ export const descriptions={
 };
 export const singular={clientes:'cliente',imoveis:'imóvel',propostas:'proposta',analises:'análise',avaliacoes:'avaliação',contratos:'contrato',pagamentos:'pagamento',agencias:'agência',funcionarios:'funcionário',cartorios:'cartório',registros:'registro'};
 export const reportInfo={
- credito:['Crédito concedido','Volume de contratos assinados no período.','wallet'],atrasos:['Parcelas em atraso','Vencimentos, valores devidos e contatos dos titulares.','clock'],devedores:['Atrasos por cliente','Quantidade e saldo das parcelas por titular.','users'],ranking:['Maiores devedores','Ranking por valor ou quantidade em um intervalo.','chart'],tramitacao:['Tramitação','Pendências técnicas e contratos aguardando registro.','file'],historico:['Histórico técnico','Decisões, pareceres e documentos utilizados.','layers'],carteira:['Carteira de imóveis','Filtre por tipo, área, condição e cartório.','home'],capacidade:['Capacidade de pagamento','Compare a renda com as condições de crédito.','chart'],situacao:['Situação contratual','Situação formal, registro e saldos dos contratos.','shield'],extrato:['Extrato financeiro','Parcelas, pagamentos e saldos de um contrato.','file']
+ credito:['Crédito concedido','Volume de contratos assinados no período.','wallet'],atrasos:['Parcelas em atraso','Vencimentos, valores devidos e contatos dos titulares.','clock'],devedores: [
+  'Atrasos por cliente',
+  'Selecione um cliente para consultar quantidade, valor total em atraso e telefone.',
+  'users'
+],ranking:['Maiores devedores','Ranking por valor ou quantidade em um intervalo.','chart'],tramitacao:['Tramitação','Pendências técnicas e contratos aguardando registro.','file'],historico:['Histórico técnico','Decisões, pareceres e documentos utilizados.','layers'],carteira:['Carteira de imóveis','Filtre por tipo, área, condição e cartório.','home'],capacidade:['Capacidade de pagamento','Compare a renda com as condições de crédito.','chart'],situacao:['Situação contratual','Situação formal, registro e saldos dos contratos.','shield'],extrato:['Extrato financeiro','Parcelas, pagamentos e saldos de um contrato.','file']
 };

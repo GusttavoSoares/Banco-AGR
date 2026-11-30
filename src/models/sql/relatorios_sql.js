@@ -1,5 +1,6 @@
 import { prestacaoSQL } from './comum_sql.js';
-import { SALDOS_CTE } from './saldos_sql.js';
+import { SALDOS_CTE, saldosSQL } from './saldos_sql.js';
+const HOJE_SQL = "(CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo')::date";
 export const relatorios={
 credito:`
 SELECT json_build_array(json_build_object('inicio',:'inicio','fim',:'fim','total_credito',
@@ -14,14 +15,25 @@ SELECT coalesce(json_agg(x ORDER BY vencimento,contrato,parcela),'[]') FROM (
  JOIN Cliente cl ON cl.cpf=t.cpf_cliente
  WHERE c.data_assinatura<=:'referencia'::date AND p.data_vencimento<:'referencia'::date
  AND (SELECT sc.saldo FROM saldos_calculados sc WHERE sc.numero_contrato=c.numero AND sc.numero=p.numero)>0) x;`,
-devedores:SALDOS_CTE+`
-SELECT coalesce(json_agg(x ORDER BY valor_total DESC),'[]') FROM (
- SELECT cl.cpf,cl.nome,cl.telefone,count(*) parcelas_em_atraso,
- sum((SELECT sc.saldo FROM saldos_calculados sc WHERE sc.numero_contrato=c.numero AND sc.numero=p.numero)) valor_total
- FROM Parcela p JOIN Contrato c ON c.numero=p.numero_contrato
- JOIN Participa t ON t.id_proposta=c.id_proposta AND t.papel='TITULAR' JOIN Cliente cl ON cl.cpf=t.cpf_cliente
- WHERE c.data_assinatura<=:'referencia'::date AND p.data_vencimento<:'referencia'::date
- AND (SELECT sc.saldo FROM saldos_calculados sc WHERE sc.numero_contrato=c.numero AND sc.numero=p.numero)>0 GROUP BY cl.cpf,cl.nome,cl.telefone) x;`,
+devedores:saldosSQL(HOJE_SQL)+`, atrasos_por_cliente AS (
+ SELECT t.cpf_cliente,count(*) parcelas_em_atraso,sum(s.saldo) valor_total
+ FROM Parcela p
+ JOIN Contrato c ON c.numero=p.numero_contrato
+ JOIN Participa t ON t.id_proposta=c.id_proposta AND t.papel='TITULAR'
+ JOIN saldos_calculados s ON s.numero_contrato=p.numero_contrato AND s.numero=p.numero
+ WHERE c.data_assinatura<=${HOJE_SQL}
+   AND p.data_vencimento<${HOJE_SQL}
+   AND s.saldo>0
+ GROUP BY t.cpf_cliente
+)
+SELECT coalesce(json_agg(x ORDER BY valor_total DESC,cpf),'[]') FROM (
+ SELECT cl.cpf,cl.nome,cl.telefone,
+   coalesce(a.parcelas_em_atraso,0) parcelas_em_atraso,
+   coalesce(a.valor_total,0) valor_total
+ FROM Cliente cl
+ JOIN atrasos_por_cliente a ON a.cpf_cliente=cl.cpf
+ WHERE (:'cliente'='' OR cl.cpf=:'cliente')
+) x;`,
 ranking:SALDOS_CTE+`, saldos AS MATERIALIZED (
  SELECT t.cpf_cliente,(SELECT sc.saldo FROM saldos_calculados sc WHERE sc.numero_contrato=c.numero AND sc.numero=p.numero) saldo
  FROM Parcela p

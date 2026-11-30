@@ -1,0 +1,33 @@
+/* Somente a lista de clientes em atraso; não altera o tema geral. */
+.report-filters:has(.cliente-combobox) {
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+}
+.cliente-combobox { position: relative; width: 100%; min-width: 0; }
+.cliente-combobox input { width: 100%; padding-right: 42px; }
+.cliente-toggle {
+  position: absolute; top: 1px; right: 1px; bottom: 1px;
+  width: 36px; padding: 0; border: 0; border-radius: 0 7px 7px 0;
+  display: grid; place-items: center; background: transparent;
+  color: var(--violet, #7528a8); font-size: 20px;
+}
+.cliente-toggle:hover { background: #7528a80d; }
+.clientes-opcoes {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 80;
+  box-sizing: border-box; min-width: 0; max-height: min(260px, 40vh);
+  margin: 6px 0 0; padding: 4px; overflow-y: auto; list-style: none;
+  background: var(--cliente-popup-fundo, #f1e9f6);
+  border: 1px solid var(--line, #c3acd3); border-radius: 8px;
+  box-shadow: 0 8px 22px #21132f22;
+}
+.cliente-opcao {
+  display: grid; grid-template-columns: minmax(0, 1fr) 11ch;
+  align-items: center; gap: 12px; min-height: 42px; padding: 10px 12px;
+  border-radius: 5px; color: var(--ink, #30203e); cursor: pointer;
+  text-align: left; font-size: 12px; line-height: 1.5;
+}
+.cliente-opcao:hover, .cliente-opcao.ativa { background: #e1cfee; }
+.cliente-nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cliente-cpf { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cliente-lista-vazia { padding: 12px; color: var(--muted, #665474); font-size: 12px; }

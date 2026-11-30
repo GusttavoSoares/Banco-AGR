@@ -45,6 +45,7 @@ export function validar(modelo,body){
 export function validarFiltros(params) {
   const today = new Date().toISOString().slice(0, 10);
   const values = {
+    cliente: params.get('cliente') || '',
     inicio: params.get('inicio') || today.slice(0, 4) + '-01-01',
     fim: params.get('fim') || today,
     referencia: params.get('referencia') || today,
@@ -60,6 +61,15 @@ export function validarFiltros(params) {
     habitabilidade: params.get('habitabilidade') || '',
     cartorio: params.get('cartorio') || ''
   };
+
+  campoValor(
+  {
+    name: 'cpf_cliente',
+    type: 'text',
+    label: 'Cliente'
+  },
+  values.cliente
+);
 
   for (const name of ['inicio', 'fim', 'referencia']) {
     campoValor({ type: 'date', label: name, required: true }, values[name]);

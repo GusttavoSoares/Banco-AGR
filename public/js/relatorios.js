@@ -1,3 +1,4 @@
+import { campoClienteComAtraso, criarListaClientes, normalizarBusca as normalizar, rotuloCliente } from './clientesAutocomplete.js';
 import { state } from './estado.js';
 import { api } from './api.js';
 import { $,escape,table,moeda,number,data,badge,icon,sectionTitle,empty,notice } from './ui.js';
@@ -12,7 +13,8 @@ const reference=(name,label,ref)=>({name,label,ref,required:true});
 export function renderRelatorio(name){
  const fields=[];
  if(['credito','ranking'].includes(name))fields.push(dateField('inicio','Data inicial'),dateField('fim','Data final'));
- if(['atrasos','devedores','situacao','extrato'].includes(name))fields.push(dateField('referencia','Data de referência'));
+ if(['atrasos','situacao','extrato'].includes(name))fields.push(dateField('referencia','Data de referência'));
+ if(name==='devedores')fields.push({name:'cliente',label:'Cliente',ref:'clientes',required:false});
  if(['historico','capacidade'].includes(name))fields.push(reference('proposta','Proposta','propostas'));
  if(name==='extrato')fields.push(reference('contrato','Contrato','contratos'));
  if(name==='ranking')fields.push({name:'limite',label:'Número de clientes',type:'integer',required:true,min:1,max:1000},{name:'ordem',label:'Ordenar por',choices:['valor','quantidade'],required:true});
@@ -21,22 +23,52 @@ export function renderRelatorio(name){
  const today=localDate(),defaults={inicio:today.slice(0,4)+'-01-01',fim:today,referencia:today,limite:10,ordem:'valor',sistema:'PRICE'},supplied=new URLSearchParams(location.search);
  for(const f of fields)if(supplied.has(f.name))defaults[f.name]=supplied.get(f.name);
  state.visible=[];
- $('#content').innerHTML='<a class="text-link report-back" href="/relatorios">← Todos os relatórios</a><section class="card report-filters">'+sectionTitle('Filtros da consulta',reportInfo[name][1])+'<form id="report-form"><div class="report-fields">'+fields.map(f=>fieldHtml(f,defaults[f.name])).join('')+'<button class="primary" type="submit">'+icon('search',17)+'Consultar</button></div><p class="form-error" role="alert"></p></form></section><div id="report-result">'+empty('Pronto para consultar',fields.some(f=>f.ref&&f.required)?'Selecione a proposta ou o contrato para carregar as informações.':'A consulta será carregada com os filtros acima.')+'</div>';
+ $('#content').innerHTML='<a class="text-link report-back" href="/relatorios">← Todos os relatórios</a><section class="card report-filters">'+sectionTitle('Filtros da consulta',reportInfo[name][1])+'<form id="report-form"><div class="report-fields">'+fields.map(f=>name==='devedores'&&f.name==='cliente'?campoClienteComAtraso(defaults.cliente):fieldHtml(f,defaults[f.name])).join('')+'<button class="primary" type="submit">'+icon('search',17)+'Consultar</button></div><p class="form-error" role="alert"></p></form></section><div id="report-result">'+empty('Pronto para consultar',fields.some(f=>f.ref&&f.required)?'Selecione a proposta ou o contrato para carregar as informações.':'A consulta será carregada com os filtros acima.')+'</div>';
  const form=$('#report-form');
+ const buscaCliente=form.elements.namedItem('cliente_busca');
+ const listaClientes=buscaCliente?criarListaClientes(form):null;
+ let clientesComAtraso=null;
+ function atualizarClientes(rows){
+  clientesComAtraso=rows.filter(c=>Number(c.parcelas_em_atraso)>0&&Number(c.valor_total)>0);
+  listaClientes.atualizar(clientesComAtraso);
+  buscaCliente.placeholder=clientesComAtraso.length?'Todos com atraso — digite nome ou CPF':'Nenhum cliente com parcelas em atraso';
+ }
  form.onsubmit=async event=>{
-  event.preventDefault();const button=form.querySelector('button');button.disabled=true;
+  event.preventDefault();const button=form.querySelector('button[type=submit]');button.disabled=true;if(buscaCliente)buscaCliente.disabled=true;listaClientes?.sincronizarEstado();
   form.querySelector('.form-error').textContent='';
   try{
    const params=new URLSearchParams(new FormData(form));
+   let primeiraLista=null;
+   if(name==='devedores'){
+    if(clientesComAtraso===null){
+     primeiraLista=await api('relatorios/devedores');
+     if(!form.isConnected)return;
+     atualizarClientes(primeiraLista);
+    }
+    const digitado=buscaCliente.value.trim(),texto=normalizar(digitado);
+    const encontrados=clientesComAtraso.filter(c=>cpf(c.cpf)===digitado||normalizar(rotuloCliente(c))===texto||normalizar(c.nome)===texto);
+    if(digitado&&encontrados.length!==1)throw new Error('Escolha um cliente com atraso na lista de sugestões. Você pode buscar por nome ou CPF.');
+    const escolhido=digitado?encontrados[0]:null;
+    params.delete('cliente_busca');
+    params.set('cliente',escolhido?cpf(escolhido.cpf):'');
+    if(escolhido)buscaCliente.value=rotuloCliente(escolhido);
+   }
    for(const f of fields)if(f.type==='number'&&params.get(f.name)){const n=parseNumero(params.get(f.name));if(!Number.isFinite(n))throw new Error(f.label+': informe um número válido.');params.set(f.name,String(n));}
    if(params.get('inicio')&&params.get('fim')&&params.get('inicio')>params.get('fim'))throw new Error('A data inicial não pode ser posterior à data final.');
    if(name==='ranking'&&(!Number.isInteger(Number(params.get('limite')))||Number(params.get('limite'))<1||Number(params.get('limite'))>1000))throw new Error('Informe de 1 a 1000 clientes para o ranking.');
-   const result=await api('relatorios/'+name+'?'+params);
+   const result=primeiraLista&&!params.get('cliente')?primeiraLista:await api('relatorios/'+name+'?'+params);
    if(!form.isConnected)return;
+   if(name==='devedores'){
+    if(!params.get('cliente'))atualizarClientes(result);
+    else if(!result.length){
+     atualizarClientes(clientesComAtraso.filter(c=>cpf(c.cpf)!==params.get('cliente')));
+     buscaCliente.value='';
+    }
+   }
    state.visible=Array.isArray(result)?result:result?.parcelas||[];
    $('#report-result').innerHTML=reportOutput(name,result,Object.fromEntries(params));
-  }catch(error){form.querySelector('.form-error').textContent=error.message;$('#report-result').innerHTML=empty('Consulta não concluída','Revise os filtros e a mensagem acima para tentar novamente.');}
-  finally{button.disabled=false;}
+  }catch(error){state.visible=[];form.querySelector('.form-error').textContent=error.message;$('#report-result').innerHTML=empty('Consulta não concluída','Revise os filtros e a mensagem acima para tentar novamente.');}
+  finally{button.disabled=false;if(buscaCliente)buscaCliente.disabled=false;listaClientes?.sincronizarEstado();}
  };
  if(!fields.some(f=>f.ref&&f.required)||supplied.has('contrato')||supplied.has('proposta'))form.requestSubmit();
 }
@@ -51,7 +83,7 @@ function reportOutput(name,value,params){
   const v=value[0];return '<div class="report-metrics">'+metric('Crédito concedido',moeda(v.total_credito),'Contratos assinados no período')+metric('Contratos assinados',number(v.quantidade),data(params.inicio)+' a '+data(params.fim))+'</div>';
  }
  if(name==='atrasos')return card('Parcelas em atraso',['Contrato / parcela','Vencimento','Mês','Titular','Telefone','Saldo em atraso'],value.map(v=>row(linkContract(v.contrato)+'<small class="cell-note">Parcela '+v.parcela+'</small>',data(v.vencimento),escape(v.mes?.split('-').reverse().join('/')),escape(v.nome)+'<small class="cell-note">'+escape(cpf(v.cpf))+'</small>',escape(v.telefone),'<b class="danger-text">'+moeda(v.saldo)+'</b>')),'Saldos calculados em '+data(params.referencia));
- if(name==='devedores'||name==='ranking')return card(name==='ranking'?'Maiores devedores':'Atrasos por titular',['Titular','CPF','Telefone','Parcelas em atraso','Valor em atraso'],value.map(v=>row('<b>'+escape(v.nome)+'</b>',escape(cpf(v.cpf)),escape(v.telefone),number(v.parcelas_em_atraso??v.quantidade),'<b>'+moeda(v.valor_total)+'</b>')));
+ if(name==='devedores'||name==='ranking')return card(name==='ranking'?'Maiores devedores':'Atrasos por cliente',[name==='ranking'?'Titular':'Cliente','CPF','Telefone','Parcelas em atraso','Valor em atraso'],value.map(v=>row('<b>'+escape(v.nome)+'</b>',escape(cpf(v.cpf)),escape(v.telefone),number(v.parcelas_em_atraso??v.quantidade),'<b>'+moeda(v.valor_total)+'</b>')),name==='devedores'?'Parcelas vencidas com saldo em aberto até hoje, nos contratos em que o cliente é titular.':'');
  if(name==='tramitacao')return card('Pendências da carteira',['Proposta','Situação','O que falta'],value.map(v=>row(linkProposal(v.id),badge(v.situacao),'<div class="badge-list">'+(v.sem_analise_conclusiva?badge('PENDENTE')+'<span>Análise conclusiva</span>':'')+(v.sem_avaliacao?badge('PENDENTE')+'<span>Avaliação</span>':'')+(v.aguardando_registro?badge('NAO_REGISTRADO'):'')+'</div>')));
  if(name==='historico')return '<section class="card report-timeline">'+sectionTitle('Histórico da proposta #'+params.proposta,'Eventos em ordem cronológica, com os documentos utilizados no contrato.')+'<div class="timeline">'+value.map(v=>'<article class="timeline-item"><span class="timeline-symbol">'+icon(v.tipo==='ANALISE'?'chart':'layers',17)+'</span><div><div class="timeline-heading"><strong>'+(v.tipo==='ANALISE'?'Análise':'Avaliação')+' #'+v.id+'</strong>'+badge(v.resultado==='true'?true:v.resultado==='false'?false:v.resultado)+(v.selecionado?'<span class="selected-label">Usada no contrato</span>':'')+'</div><small>'+data(v.data)+' · '+escape(v.responsavel)+' · Válida até '+data(v.prazo_validade)+'</small><p>'+escape(v.parecer||'Sem parecer conclusivo.')+'</p><b>'+moeda(v.valor)+'</b></div></article>').join('')+'</div></section>';
  if(name==='carteira')return card('Carteira de imóveis',['Imóvel','Tipo','Matrícula / cartório','Área','Condição','Habitável'],value.map(v=>row('<b>'+escape(v.endereco)+'</b><small class="cell-note">Imóvel #'+v.id+'</small>',badge(v.tipo),escape(v.matricula)+'<small class="cell-note">'+escape(v.cartorio)+'</small>',number(v.area_construida)+' m²',badge(v.condicao),v.habitabilidade?'Sim':'Não')));

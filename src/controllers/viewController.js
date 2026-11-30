@@ -11,9 +11,10 @@ const grupos={
  agencias:'cadastros',funcionarios:'cadastros',cartorios:'cadastros'
 };
 const relatorios=['credito','atrasos','devedores','ranking','tramitacao','historico','carteira','capacidade','situacao','extrato'];
-const modulos=['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios','icones','numeros','configuracao'];
+const modulos=['main','estado','api','ui','camposForm','formularios','cadastros','dashboard','relatorios','clientesAutocomplete','icones','numeros','configuracao'];
 const arquivos={
  '/css/styles.css':{file:new URL('../../public/css/styles.css',import.meta.url),type:'text/css; charset=utf-8'},
+ '/css/clientes-autocomplete.css':{file:new URL('../../public/css/clientes-autocomplete.css',import.meta.url),type:'text/css; charset=utf-8'},
  '/js/campos.js':{file:new URL('../shared/campos.js',import.meta.url),type:'text/javascript; charset=utf-8'}
 };
 for(const nome of modulos)arquivos['/js/'+nome+'.js']={
