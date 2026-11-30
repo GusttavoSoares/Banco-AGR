@@ -55,7 +55,7 @@ contrato: blocoSQL(`${conferirExistenciaSQL("Contrato","numero")}
  sistema_amortizacao,taxa_juros_anual,matricula_funcionario,id_proposta,id_analise,id_avaliacao)
  VALUES(codigo,j->>'situacao_formal',(j->>'taxa_mora_diaria')::float,(j->>'perc_multa')::float,
  nullif(j->>'data_assinatura','')::date,a.prazo_aprovado,(j->>'valor_contratado')::numeric,
- (j->>'sistema_amortizacao')::mortizacao,((power(1+a.taxa_mensal_aprovada::numeric/100,12)-1)*100)::float,
+ (j->>'sistema_mortizacao')::mortizacao,((power(1+a.taxa_mensal_aprovada::numeric/100,12)-1)*100)::float,
  (j->>'matricula_funcionario')::integer,(j->>'id_proposta')::integer,a.id,v.id);
  SELECT * INTO c FROM Contrato WHERE numero=codigo;
  SELECT taxa_mensal_aprovada::numeric/100 INTO taxa FROM Analise_de_credito WHERE id=c.id_analise;

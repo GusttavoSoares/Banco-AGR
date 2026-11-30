@@ -89,7 +89,7 @@ test('mudança de condição fixa do contrato é rejeitada antes do UPDATE', asy
   const current = {
     numero: 1, situacao_formal: 'ASSINADO', taxa_mora_diaria: 0.033,
     perc_multa: 2, data_assinatura: '2026-11-29', valor_contratado: 10000,
-    sistema_mortizacao: 'PRICE', matricula_funcionario: 1,
+    sistema_amortizacao: 'PRICE', matricula_funcionario: 1,
     id_proposta: 1, id_analise: 1, id_avaliacao: 1,
     primeiro_vencimento: null
   };
