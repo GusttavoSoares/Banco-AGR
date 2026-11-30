@@ -8,7 +8,7 @@ const groups={
  registros:[['Contrato e cartório',['numero_contrato','cns_cartorio']],['Dados do registro',['id','numero_registro','protocolo','data']]],
  imoveis:[['Identificação',['id','matricula','cns_cartorio','endereco']],['Características do imóvel',['tipo','condicao','habitabilidade','area_construida']],['Dados da casa',['area_terreno','qtd_pavimento','possui_quintal'],'casa'],['Dados do apartamento',['numero_unidade','andar','nome_condominio','valor_condominio','qtd_vagas'],'apartamento']],
  propostas:[['Identificação da solicitação',['id','data_abertura','agencia_codigo']],['Condições solicitadas',['id_imovel','valor_solicitado','valor_imovel_informado','prazo_desejado','situacao']],['Composição de renda',['participantes']]],
- contratos:[['Proposta e documentos',['numero','id_proposta','id_analise','id_avaliacao']],['Condições do financiamento',['valor_contratado','sistema_mortizacao','primeiro_vencimento','taxa_mora_diaria','perc_multa']],['Formalização',['situacao_formal','data_assinatura','matricula_funcionario']]],
+ contratos:[['Proposta e documentos',['numero','id_proposta','id_analise','id_avaliacao']],['Condições do financiamento',['valor_contratado','sistema_amortizacao','primeiro_vencimento','taxa_mora_diaria','perc_multa']],['Formalização',['situacao_formal','data_assinatura','matricula_funcionario']]],
  pagamentos:[['Dados do recebimento',['id','numero_contrato','cpf_cliente','data','valor_total','forma_pagamento','referencia_bancaria']],['Distribuição do pagamento',['alocacoes']]],
  analises:[['Proposta e responsável',['id','id_proposta','matricula_funcionario','data','prazo_validade']],['Decisão da análise',['resultado','parecer']],['Condições aprovadas',['limite_aprovado','taxa_mensal_aprovada','prazo_aprovado','perc_comprometimento'],'credito']],
  avaliacoes:[['Proposta e responsável',['id','id_proposta','matricula_funcionario','data','prazo_validade']],['Avaliação técnica',['valor_avaliado','resultado','parecer_tecnico','parecer']]],
@@ -26,7 +26,7 @@ export async function formulario(record=null,onSaved=()=>{},resource=state.page,
   open('Nenhum contrato disponível',notice('Para registrar um pagamento, o contrato precisa estar assinado e não encerrado.')+'<a class="primary context-link" href="/contratos">Abrir contratos '+icon('arrow',17)+'</a>');return;
  }
  const today=localDate(),automatico=chavesAutomaticas[resource];
- const values=record?{...record}:{data:today,data_abertura:today,prazo_validade:plusDays(today,90),estado_civil:'Solteiro',uf:'SP',condicao:'NOVO',habitabilidade:true,qtd_pavimento:1,qtd_vagas:0,sistema_mortizacao:'PRICE',situacao:'EM_ANALISE',situacao_formal:'ELABORADO',taxa_mora_diaria:0,perc_multa:0,forma_pagamento:'Boleto',...preset};
+ const values=record?{...record}:{data:today,data_abertura:today,prazo_validade:plusDays(today,90),estado_civil:'Solteiro',uf:'SP',condicao:'NOVO',habitabilidade:true,qtd_pavimento:1,qtd_vagas:0,sistema_amortizacao:'PRICE',situacao:'EM_ANALISE',situacao_formal:'ELABORADO',taxa_mora_diaria:0,perc_multa:0,forma_pagamento:'Boleto',...preset};
 
  if(!record&&resource==='propostas')values.participantes=[{papel:'TITULAR'}];
  const linkedContract=resource==='propostas'&&record?state.data.contratos.find(c=>c.id_proposta===record.id):null;
@@ -72,7 +72,7 @@ export async function formulario(record=null,onSaved=()=>{},resource=state.page,
   const selected=Number(el('id_analise').value),a=state.data.analises.find(a=>a.id===selected);
   const v=state.data.avaliacoes.find(v=>v.id===Number(el('id_avaliacao').value));
   const total=proposal?.participantes.reduce((s,t)=>s+Number(t.renda_comprometida),0);
-  form.querySelector('#form-summary').innerHTML='<span class="summary-eyebrow">CONDIÇÕES DA ANÁLISE</span><h3>'+moeda(a?.limite_aprovado)+'</h3><small>Limite de crédito aprovado</small><dl><div><dt>Taxa mensal</dt><dd>'+number(a?.taxa_mensal_aprovada)+(a?'%':'')+'</dd></div><div><dt>Prazo</dt><dd>'+(a?a.prazo_aprovado+' meses':'—')+'</dd></div><div><dt>Renda total</dt><dd>'+moeda(total)+'</dd></div><div><dt>Avaliação selecionada</dt><dd>'+moeda(v?.valor_avaliado)+'</dd></div></dl>'+(!a||!v?notice('A proposta precisa de análise aprovada e avaliação apta, ambas vigentes.'):notice('Prazo e taxa serão utilizados para gerar o cronograma '+el('sistema_mortizacao').value+'.'));
+  form.querySelector('#form-summary').innerHTML='<span class="summary-eyebrow">CONDIÇÕES DA ANÁLISE</span><h3>'+moeda(a?.limite_aprovado)+'</h3><small>Limite de crédito aprovado</small><dl><div><dt>Taxa mensal</dt><dd>'+number(a?.taxa_mensal_aprovada)+(a?'%':'')+'</dd></div><div><dt>Prazo</dt><dd>'+(a?a.prazo_aprovado+' meses':'—')+'</dd></div><div><dt>Renda total</dt><dd>'+moeda(total)+'</dd></div><div><dt>Avaliação selecionada</dt><dd>'+moeda(v?.valor_avaliado)+'</dd></div></dl>'+(!a||!v?notice('A proposta precisa de análise aprovada e avaliação apta, ambas vigentes.'):notice('Prazo e taxa serão utilizados para gerar o cronograma '+el('sistema_amortizacao').value+'.'));
  }
  function contractDocuments(changedProposal=false){
   if(resource!=='contratos'||record)return summaryContract();
@@ -108,7 +108,7 @@ export async function formulario(record=null,onSaved=()=>{},resource=state.page,
   }
   const statusRefresh=()=>{const field=el('data_assinatura');field.required=el('situacao_formal').value!=='ELABORADO';if(el('situacao_formal').value==='ELABORADO')field.value='';else if(!field.value)field.value=today;contractDocuments();};
   el('situacao_formal').addEventListener('change',statusRefresh);el('data_assinatura').addEventListener('change',()=>contractDocuments());
-  el('id_analise').addEventListener('change',summaryContract);el('id_avaliacao').addEventListener('change',summaryContract);el('sistema_mortizacao').addEventListener('change',summaryContract);statusRefresh();
+  el('id_analise').addEventListener('change',summaryContract);el('id_avaliacao').addEventListener('change',summaryContract);el('sistema_amortizacao').addEventListener('change',summaryContract);statusRefresh();
  }
  if(frozen){const group=form.querySelector('[data-repeat=participantes]');group.querySelectorAll('input,select,button').forEach(e=>{e.disabled=true;});}
  if(resource==='registros'){

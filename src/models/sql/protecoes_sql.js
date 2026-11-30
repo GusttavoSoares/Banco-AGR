@@ -17,8 +17,8 @@ export function protecoesSQL(recurso, operacao) {
          AND anterior.data_assinatura IS DISTINCT FROM nullif(j->>'data_assinatura','')::date
       THEN RAISE EXCEPTION 'A assinatura já registrada é imutável.'; END IF;
       novo := jsonb_populate_record(NULL::Contrato,j);
-      IF ROW(novo.id_proposta,novo.id_analise,novo.id_avaliacao,novo.valor_contratado,novo.sistema_mortizacao,novo.perc_multa,novo.taxa_mora_diaria)
-       IS DISTINCT FROM ROW(anterior.id_proposta,anterior.id_analise,anterior.id_avaliacao,anterior.valor_contratado,anterior.sistema_mortizacao,anterior.perc_multa,anterior.taxa_mora_diaria)
+      IF ROW(novo.id_proposta,novo.id_analise,novo.id_avaliacao,novo.valor_contratado,novo.sistema_amortizacao,novo.perc_multa,novo.taxa_mora_diaria)
+       IS DISTINCT FROM ROW(anterior.id_proposta,anterior.id_analise,anterior.id_avaliacao,anterior.valor_contratado,anterior.sistema_amortizacao,anterior.perc_multa,anterior.taxa_mora_diaria)
       THEN RAISE EXCEPTION 'As condições do cronograma são fixadas na criação do contrato.'; END IF;
     `, 'anterior Contrato%ROWTYPE; novo Contrato%ROWTYPE;');
   }
