@@ -53,9 +53,10 @@ contrato: blocoSQL(`${conferirExistenciaSQL("Contrato","numero")}
  THEN RAISE EXCEPTION 'Selecione análise e avaliação vigentes.'; END IF;
  INSERT INTO Contrato(numero,situacao_formal,taxa_mora_diaria,perc_multa,data_assinatura,qtd_parcelas,valor_contratado,
  sistema_amortizacao,taxa_juros_anual,matricula_funcionario,id_proposta,id_analise,id_avaliacao)
+ sistema_amortizacao,taxa_juros_anual,matricula_funcionario,id_proposta,id_analise,id_avaliacao)
  VALUES(codigo,j->>'situacao_formal',(j->>'taxa_mora_diaria')::float,(j->>'perc_multa')::float,
  nullif(j->>'data_assinatura','')::date,a.prazo_aprovado,(j->>'valor_contratado')::numeric,
- (j->>'sistema_mortizacao')::mortizacao,((power(1+a.taxa_mensal_aprovada::numeric/100,12)-1)*100)::float,
+ (j->>'sistema_amortizacao')::mortizacao,((power(1+a.taxa_mensal_aprovada::numeric/100,12)-1)*100)::float,
  (j->>'matricula_funcionario')::integer,(j->>'id_proposta')::integer,a.id,v.id);
  SELECT * INTO c FROM Contrato WHERE numero=codigo;
  SELECT taxa_mensal_aprovada::numeric/100 INTO taxa FROM Analise_de_credito WHERE id=c.id_analise;
@@ -63,8 +64,10 @@ contrato: blocoSQL(`${conferirExistenciaSQL("Contrato","numero")}
  THEN RAISE EXCEPTION 'O primeiro vencimento deve ser posterior à assinatura.'; END IF;
  saldo:=c.valor_contratado;
  prest:=${prestacaoSQL("saldo","taxa*100","c.qtd_parcelas","c.sistema_amortizacao::text")};
+ prest:=${prestacaoSQL("saldo","taxa*100","c.qtd_parcelas","c.sistema_amortizacao::text")};
  FOR k IN 1..c.qtd_parcelas LOOP
   juros:=round(saldo*taxa,2);
+  IF c.sistema_amortizacao::text='SAC' THEN amort:=round(c.valor_contratado/c.qtd_parcelas,2);
   IF c.sistema_amortizacao::text='SAC' THEN amort:=round(c.valor_contratado/c.qtd_parcelas,2);
   ELSE amort:=prest-juros; END IF;
   IF k=c.qtd_parcelas THEN amort:=saldo; END IF;
